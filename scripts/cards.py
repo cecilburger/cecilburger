@@ -1,13 +1,9 @@
 """Draws the burger shop: every picture in assets/ except the contribution graph.
 Font: Fredoka (SIL Open Font License), a small subset is embedded in each SVG."""
-import base64, os, re, subprocess, urllib.parse
+import os, re
+from kawaii import font, face, INK, PINK
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
-INK, RED, DRED, MUS, CREAM, PINK = "#3A1B0C", "#E8483A", "#B93226", "#FFC531", "#FFF4DC", "#FF8F9A"
-
-def font(chars):
-    u = "https://fonts.googleapis.com/css2?family=Fredoka:wght@600&text=" + urllib.parse.quote("".join(sorted(set(chars))))
-    get = lambda x: subprocess.run(["curl", "-sSfL", "-A", "Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", x], check=True, capture_output=True).stdout
-    return base64.b64encode(get(re.search(r"url\((\S+?)\)", get(u).decode())[1])).decode()
+RED, DRED, MUS, CREAM = "#E8483A", "#B93226", "#FFC531", "#FFF4DC"
 
 def save(name, w, h, label, body, css=""):
     text = "".join(re.findall(r">([^<>]+)<", body)).replace("&amp;", "&") + " "
@@ -23,10 +19,6 @@ text{{font-family:F,"Arial Rounded MT Bold","Segoe UI",sans-serif;font-weight:60
 </style><clipPath id="r"><rect width="{w}" height="{h}" rx="26"/></clipPath><g clip-path="url(#r)">{body}</g></svg>'''
     open(f"{OUT}/{name}.svg", "w").write(svg)
 
-def face(x, y, s=1, ink=INK):
-    e = lambda cx: f'<g class="eye"><circle cx="{cx}" cy="0" r="6.5" fill="{ink}"/><circle cx="{cx+2}" cy="-2.5" r="{2.4 if ink == INK else 3.6}" fill="{"#fff" if ink == INK else INK}"/></g>'
-    return (f'<g transform="translate({x} {y}) scale({s})">{e(-19)}{e(19)}<path d="M-7 3Q-3.500 9 0 3Q3.500 9 7 3" fill="none" stroke="{ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
-            f'<ellipse cx="-31" cy="9" rx="7" ry="4.500" fill="{PINK}"/><ellipse cx="31" cy="9" rx="7" ry="4.500" fill="{PINK}"/></g>')
 def at(x, y, body, s=1, cls="", delay=0):
     return f'<g transform="translate({x} {y}) scale({s})"><g class="{cls}" style="animation-delay:{delay}s">{body}</g></g>'
 seed = lambda *p: "".join(f'<ellipse cx="{x}" cy="{y}" rx="5" ry="3" fill="#FFF4DC" transform="rotate({r} {x} {y})"/>' for x, y, r in p)

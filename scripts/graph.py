@@ -1,6 +1,7 @@
 """Draws assets/contributions.svg: a burger eating the last year of contributions.
 Uses the gh CLI, so it needs GH_TOKEN or a gh login."""
 import json, os, subprocess, datetime as dt
+from kawaii import font, face
 USER = os.environ.get("PROFILE_USER", "cecilburger")
 Q = "query($u:String!){user(login:$u){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel weekday}}}}}}"
 out = subprocess.run(["gh", "api", "graphql", "-f", "query=" + Q, "-f", "u=" + USER], check=True, capture_output=True, text=True).stdout
@@ -28,10 +29,14 @@ for i, w in enumerate(weeks):
     if m.month != last:
         if last and i < len(weeks) - 2: months.append(f'<text class="m" x="{x}" y="100">{m:%b}</text>')
         last = m.month
+MONTHS = [f'{dt.date(2000, n, 1):%b}' for n in range(1, 13)]
+title = f'{total:,} contributions, one hungry burger'
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" role="img" aria-label="{total:,} contributions in the last year, being eaten by a burger">
 <style>
-text{{font-family:"Avenir Next","Segoe UI",Ubuntu,Helvetica,Arial,sans-serif;fill:#FFF0CF}}
-.h{{font-size:30px;font-weight:800}}.m{{font-size:15px;font-weight:500;fill:#D9B48A}}
+@font-face{{font-family:F;src:url(data:font/woff2;base64,{font(title + ''.join(MONTHS))}) format("woff2")}}
+.eye{{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}}@keyframes blink{{0%,93%,100%{{transform:none}}96%{{transform:scaleY(.1)}}}}
+text{{font-weight:600;font-family:F,"Avenir Next","Segoe UI",Ubuntu,Helvetica,Arial,sans-serif;fill:#FFF0CF}}
+.h{{font-size:34px}}.m{{font-size:16px;fill:#D9B48A}}
 .go{{transform:translateX({START}px);animation:go {T}s linear infinite}}
 .top{{transform-origin:12px 70px;animation:top .5s ease-in-out infinite alternate}}
 .bot{{transform-origin:12px 70px;animation:bot .5s ease-in-out infinite alternate}}
@@ -43,11 +48,11 @@ text{{font-family:"Avenir Next","Segoe UI",Ubuntu,Helvetica,Arial,sans-serif;fil
 </style>
 <clipPath id="c"><rect width="880" height="250" rx="24"/></clipPath>
 <g clip-path="url(#c)"><rect width="880" height="250" fill="#2B1408"/>
-<text class="h" x="16" y="50">{total:,} contributions, one hungry burger</text>
+<text class="h" x="16" y="50">{title}</text>
 {"".join(months)}{"".join(base)}{"".join(food)}
 <g transform="translate(0 98)"><g class="go">
 <g class="bot"><rect x="4" y="72" width="122" height="20" rx="10" fill="#6B3216"/><rect x="8" y="90" width="114" height="10" rx="5" fill="#E4412B"/><path d="M8 100H122V108Q122 130 100 130H30Q8 130 8 108Z" fill="#E08A36"/></g>
-<g class="top"><path d="M8 56Q8 4 65 4T122 56Z" fill="#E9953F"/><path d="M22 40Q28 20 46 14" fill="none" stroke="#FFD9A0" stroke-width="5" stroke-linecap="round"/><g fill="#FFF0CF"><ellipse cx="60" cy="16" rx="5" ry="3"/><ellipse cx="50" cy="32" rx="5" ry="3"/><ellipse cx="76" cy="20" rx="5" ry="3"/></g><circle cx="92" cy="36" r="8" fill="#fff"/><circle cx="95" cy="37" r="4" fill="#2B1408"/><path d="M2 56H128V64Q118 74 107 65Q97 74 86 65Q76 74 65 65Q54 74 44 65Q33 74 23 65Q12 74 2 64Z" fill="#4FA83D"/></g>
+<g class="top"><path d="M8 56Q8 4 65 4T122 56Z" fill="#E9953F"/><path d="M22 40Q28 20 46 14" fill="none" stroke="#FFD9A0" stroke-width="5" stroke-linecap="round"/><g fill="#FFF0CF"><ellipse cx="60" cy="16" rx="5" ry="3"/><ellipse cx="40" cy="30" rx="5" ry="3"/><ellipse cx="82" cy="18" rx="5" ry="3"/></g>{face(80, 42, .8)}<path d="M2 56H128V64Q118 74 107 65Q97 74 86 65Q76 74 65 65Q54 74 44 65Q33 74 23 65Q12 74 2 64Z" fill="#4FA83D"/></g>
 </g></g></g></svg>'''
 open(os.path.join(os.path.dirname(__file__), "..", "assets", "contributions.svg"), "w").write(svg)
 print(total, "contributions,", len(weeks), "weeks,", len(svg), "bytes")
