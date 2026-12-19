@@ -3,15 +3,17 @@ import base64, re, subprocess, urllib.parse
 BG, BAR, LINE, FG, DIM = "#0d1117", "#161b22", "#30363d", "#e6edf3", "#8b949e"
 BUN, LEAF, CHEDDAR, BEEF, TOMATO, BLUE = "#ffa657", "#7ee787", "#f2cc60", "#c9785a", "#ff7b72", "#79c0ff"
 
-def _font(w, chars):
+def _font(spec, chars):
     get = lambda x: subprocess.run(["curl", "-sSfL", "-A", "Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", x], check=True, capture_output=True).stdout
-    css = get(f"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@{w}&text=" + urllib.parse.quote("".join(sorted(set(chars))))).decode()
+    css = get(f"https://fonts.googleapis.com/css2?family={spec}&text=" + urllib.parse.quote("".join(sorted(set(chars))))).decode()
     return base64.b64encode(get(re.search(r"url\((\S+?)\)", css)[1])).decode()
 def fonts(body):
-    "embeds only the characters the picture uses"
-    t = "".join(re.findall(r">([^<]+)<", body)).replace("&gt;", ">").replace("&amp;", "&") + " "
-    return "".join(f'@font-face{{font-family:M;font-weight:{w};src:url(data:font/woff2;base64,{_font(w, t)}) format("woff2")}}' for w in (400, 700)) + \
-        f'text{{font-family:M,ui-monospace,Menlo,Consolas,monospace;font-size:19px;fill:{FG};white-space:pre}}.b{{font-weight:700}}'
+    "embeds only the characters the picture uses; class d is the wide display face (Archivo, also OFL)"
+    plain = lambda found: "".join(found).replace("&gt;", ">").replace("&amp;", "&") + " "
+    t, d = plain(re.findall(r">([^<]+)<", body)), plain(re.findall(r'class="d"[^>]*>([^<]+)<', body))
+    face = lambda n, w, spec, c: f'@font-face{{font-family:{n};font-weight:{w};src:url(data:font/woff2;base64,{_font(spec, c)}) format("woff2")}}'
+    return "".join(face("M", w, f"JetBrains+Mono:wght@{w}", t) for w in (400, 700)) + (face("D", 800, "Archivo:wdth,wght@125,800", d) if d.strip() else "") + \
+        f'text{{font-family:M,ui-monospace,Menlo,Consolas,monospace;font-size:19px;fill:{FG};white-space:pre}}.b{{font-weight:700}}.d{{font-family:D,"Arial Black",Arial,sans-serif;font-weight:800}}'
 def svg(w, h, label, body, css=""):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="{label}"><style>{fonts(body)}{css}'
             f'@media(prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style><rect x="1" y="1" width="{w-2}" height="{h-2}" rx="12" fill="{BG}" stroke="{LINE}" stroke-width="1.500"/>{body}</svg>')

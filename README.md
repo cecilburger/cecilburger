@@ -1,6 +1,6 @@
-<a href="https://sparkinnovation.id/"><img src="assets/restaurant.svg" width="100%" alt="cecilburger, an animated restaurant. AI Engineer and IT Project Manager in Jakarta. Each floor is a project: AI CRM, WhatsApp bots, lead bot, creator data and team KPIs. The ground floor builds a burger from the tech stack."></a>
+<a href="https://sparkinnovation.id/"><img src="assets/restaurant.svg" width="100%" alt="cecilburger, an animated burger shop. AI Engineer and IT Project Manager in Jakarta. Projects: AI CRM, WhatsApp bots, lead bot, creator data and team KPIs. At the end a burger is built from the tech stack."></a>
 
-I'm Cecil. I build AI systems that take over repetitive work. Every floor of this restaurant is something I've made.
+I'm Cecil. I build AI systems that take over repetitive work. Every stop on this tour is something I've made.
 
 <img src="assets/contributions.svg" width="100%" alt="My GitHub contributions over the last year, being eaten by a burger. Updates every few hours.">
 

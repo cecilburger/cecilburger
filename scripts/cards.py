@@ -20,8 +20,11 @@ box = lambda: f'<path d="M-46-34H46L39-3Q38 0 35 0H-35Q-38 0-39-3Z" fill="{TOMAT
 steam = lambda x, y, d: an("steam", f'<path d="M{x} {y}q-7-9 0-18t0-18" fill="none" stroke="{DIM}" stroke-width="3" stroke-linecap="round"/>', d)
 
 
-W, SKY, TICK, FH, ASM, ST = 880, 400, 46, 280, 370, 184
-F0 = SKY + TICK; GROUND = F0 + 5 * FH; STREET = GROUND + ASM; H = STREET + ST
+W, SKY, TICK = 880, 400, 46
+HEIGHTS = dict(crm=410, chat=480, leads=500, soda=440, kpi=500, stack=384, street=184)
+TOPY, _y = {}, SKY + TICK
+for _n, _h in HEIGHTS.items(): TOPY[_n] = _y; _y += _h
+H, ASM, ST = _y, HEIGHTS['stack'], HEIGHTS['street']
 T = lambda x, y, t, size=17, c=FG, b=0, a="start": f'<text {"class=b " if 0 else ""}x="{x}" y="{y}" text-anchor="{a}" style="font-size:{size}px;fill:{c}{";font-weight:700" if b else ""}">{t}</text>'
 css = []
 def K(name, dur, frames, ease="linear", extra=""):
@@ -59,82 +62,97 @@ mw = len(msg) * 12
 K("tick", 26, f"to{{transform:translateX(-{mw}px)}}")
 ticker = f'<g transform="translate(0 {SKY})">{R(0, 0, W, TICK, "#05080c", 0)}<g class="tick">{"".join(f"""<text x="{20+i*mw}" y="30" textLength="{mw}" style="font-size:20px;fill:{BUN}">{msg}</text>""" for i in range(2))}</g></g>'
 
-# ---- floors: text on the left, the project at work on the right (430 wide, standing on y=0)
-def floor(i, wall, lamp, title, lines, tech, art):
-    y = F0 + i * FH
-    tile = "".join(f'<path d="M0 {t}H790" stroke="#fff" stroke-opacity=".035" stroke-width="2"/>' for t in range(34, 268, 39))
-    return (f'<g transform="translate(0 {y})"><rect width="{W}" height="{FH}" fill="{wall}"/>{tile}<path d="M565 0V22" stroke="{EDGE}" stroke-width="3"/><path d="M540 36Q565 8 590 36Z" fill="{lamp}"/><path d="M540 36H590L740 268H390Z" fill="{lamp}" opacity=".07"/>'
-      + R(22, 34, 318, 208, BG, 12, f'stroke="{LINE}" stroke-width="2"') + R(22, 34, 318, 6, lamp, 3) + T(40, 78, title, 25, lamp, 1) + "".join(T(40, 112+n*27, l, 17) for n, l in enumerate(lines)) + T(40, 222, tech, 15, DIM)
-      + at(355, 268, art) + R(0, 268, W, 12, EDGE, 0) + "</g>")
+# ---- projects: each one has its own layout, colours and kind of movement
+D = lambda x, y, t, s, c=FG, a="start": f'<text class="d" x="{x}" y="{y}" text-anchor="{a}" style="font-size:{s}px;fill:{c}">{t}</text>'
+def section(name, bg, art): return f'<g transform="translate(0 {TOPY[name]})"><rect width="{W}" height="{HEIGHTS[name]+1}" fill="{bg}"/><clipPath id="c-{name}"><rect width="{W}" height="{HEIGHTS[name]+1}"/></clipPath><g clip-path="url(#c-{name})">{art}</g></g>'
+def para(x, y, ls, c=FG, s=18, gap=27, a="start"): return "".join(T(x, y+i*gap, l, s, c, 0, a) for i, l in enumerate(ls))
+PINK, DARK = "#f778ba", "#1a1410"
 
-# AI CRM: a chat lands on each patty, it is flipped and answered
-bez = "cubic-bezier(.4,0,.6,1)"
-K("chat", 6, "0%{opacity:0;transform:translateY(-70px)}4%{opacity:1}12%,16%{opacity:1;transform:none}20%,100%{opacity:0;transform:translateY(6px) scale(.8)}", "ease-in")
-K("flip", 6, "0%,20%{transform:none}27%{transform:translateY(-66px) rotate(190deg)}31%{transform:translateY(-76px) rotate(270deg)}35%{transform:translateY(-66px) rotate(350deg)}42%,100%{transform:rotate(540deg)}", "linear", BOX)
-K("done", 6, "0%,43%{opacity:0;transform:translateY(16px)}48%,62%{opacity:1;transform:none}72%,100%{opacity:0;transform:translateY(-26px)}", "ease-out")
-K("spat", 6, "0%,15%{transform:none}20%{transform:translateY(-16px)}25%{transform:none}33.300%,48%{transform:translateX(120px)}53.300%{transform:translate(120px,-16px)}58%{transform:translateX(120px)}66.600%,82%{transform:translateX(240px)}86.600%{transform:translate(240px,-16px)}91%{transform:translateX(240px)}100%{transform:none}", "ease-in-out")
-g = R(22, -62, 386, 62, STEEL2, 6) + "".join(flame(44+i*38, -20, i*.17 % .9) for i in range(10)) + R(16, -80, 398, 14, EDGE, 4)
-for i, (n, c) in enumerate([("WhatsApp", LEAF), ("Instagram", "#f778ba"), ("Facebook", BLUE)]):
-    x = 86 + i * 120
-    g += steam(x-30, -112, i*.8) + at(x, -82, an("flip", at(0, 0, PATTY, 1.35), i*2)) + at(x, -122, an("chat", tag(0, 0, n, c), i*2)) + at(x, -150, an("done", tag(0, 0, "replied", LEAF), i*2))
-g += an("spat", f'<path d="M54-81H112L152-112" fill="none" stroke="#aab4c0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M150-110L176-130" stroke="{TOMATO}" stroke-width="11" stroke-linecap="round"/>')
-f1 = floor(0, "#1c1714", BUN, "AI CRM", ["Puts WhatsApp, Instagram", "and Facebook chats in one", "place, with an AI assistant", "to help the team."], "TypeScript, Redis, Claude API", g)
+# AI CRM: a kitchen order board, tickets slide from column to column
+C = 12
+K("card", C, "0%{opacity:0;transform:translateY(-24px)}3%,28%{opacity:1;transform:none}34%,61%{transform:translateX(282px)}67%,94%{opacity:1;transform:translateX(564px)}98%,100%{opacity:0;transform:translateX(620px)}", "ease-in-out")
+K("s1", C, "0%,30%{opacity:1}32%,97%{opacity:0}100%{opacity:1}"); K("s2", C, "0%,32%{opacity:0}35%,62%{opacity:1}64%,100%{opacity:0}"); K("s3", C, "0%,65%{opacity:0}68%,100%{opacity:1}")
+K("pflip", C, "0%,36%{transform:none}40%{transform:translateY(-20px) rotate(270deg)}44%,48%{transform:rotate(540deg)}52%{transform:translateY(-20px) rotate(810deg)}56%,100%{transform:rotate(1080deg)}", "linear", BOX)
+b = D(28, 56, "AI CRM", 40, BUN) + para(300, 36, ["Every WhatsApp, Instagram and Facebook chat in", "one place, with an AI assistant for the team."], FG, 18, 26)
+for i, (n, c) in enumerate([("New orders", BLUE), ("On the grill", BUN), ("Served", LEAF)]):
+    x = 24 + i*282
+    b += R(x, 84, 268, 306, "#0b0f15", 14, f'stroke="{LINE}" stroke-width="2"') + f'<circle cx="{x+24}" cy="110" r="6" fill="{c}"/>' + T(x+40, 116, n, 18, FG, 1)
+b += "".join(flame(330+i*27, 388, i*.17 % .9) for i in range(9))
+for i, (n, c, q) in enumerate([("WhatsApp", LEAF, "Is this in stock?"), ("Instagram", PINK, "How much is it?"), ("Facebook", BLUE, "Do you ship here?")]):
+    y, d = 132 + i*78, -i*4
+    k = R(36, y, 244, 66, BAR, 10, f'stroke="{c}" stroke-width="2"') + T(50, y+26, n, 16, c, 1) + an("pflip", at(236, y+32, PATTY, 1), d)
+    b += an("card", k + an("s1", T(50, y+51, q, 15), d) + an("s2", T(50, y+51, "AI drafts a reply", 15, BUN), d) + an("s3", T(50, y+51, "replied", 15, LEAF, 1), d), d)
+crm = section("crm", "#171d27", b)
 
-# WhatsApp automation: chores drop in the basket, get fried and come out done
-K("dip", 6, "0%,30%{transform:none}40%,74%{transform:translateY(46px)}84%,100%{transform:none}", "ease-in-out")
-for i in range(3): K(f"job{i}", 6, f"0%,{2+i*8}%{{opacity:0;transform:translateY(-90px)}}{4+i*8}%{{opacity:1}}{12+i*8}%{{opacity:1;transform:none}}{15+i*8}%,100%{{opacity:0;transform:translateY(20px)}}", "ease-in")
-K("pop", 6, "0%,80%{transform:scale(0)}87%{transform:scale(1.15)}91%,98%{transform:none}100%{transform:scale(0)}", "ease-out", "transform-box:fill-box;transform-origin:50% 100%")
-K("bub", 1.3, "0%{opacity:0;transform:translateY(24px)}40%{opacity:1}100%{opacity:0;transform:none}", "ease-in")
-mesh = "".join(f'<path d="M{x}-148V-92" stroke="#8793a1" stroke-width="1.500"/>' for x in range(58, 232, 13)) + "".join(f'<path d="M48 {y}H240" stroke="#8793a1" stroke-width="1.500"/>' for y in (-134, -120, -106))
-basket = an("dip", at(144, -94, sticks([(-78+i*12, [4, 15, 8, 20, 2, 13][i % 6], [-5, 3, -2, 5, 0, -4, 4][i % 7]) for i in range(14)], 48)) + mesh + f'<path d="M46-148H242L232-90H56Z" fill="none" stroke="#aab4c0" stroke-width="4"/><path d="M242-146L306-170" stroke="#aab4c0" stroke-width="6" stroke-linecap="round"/><path d="M296-166L322-176" stroke="{TOMATO}" stroke-width="12" stroke-linecap="round"/>')
-fr = steam(80, -150, .4) + steam(210, -150, 1.5) + basket + "".join(at(x, -164, f'<g class="job{i}">{tag(0, 0, n, c)}</g>') for i, (x, n, c) in enumerate([(80, "reply", LEAF), (144, "sheets", CHEDDAR), (212, "calendar", BLUE)]))
-fr += f'<path d="M16-84H272V0H16Z" fill="{GOLD}" opacity=".8"/>' + "".join(an("bub", f'<circle cx="{x}" cy="{-74+(x%3)*7}" r="{3+x%4}" fill="#ffe2ad"/>', (x*7 % 13)/10) for x in range(32, 262, 13)) + R(4, -46, 280, 46, STEEL) + R(4, -92, 14, 60, EDGE, 3) + R(270, -92, 14, 60, EDGE, 3) + an("blink", f'<circle cx="34" cy="-22" r="7" fill="{LEAF}"/>') + R(200, -27, 60, 10, EDGE)
-fr += at(356, 0, an("pop", at(0, 0, FRIES, 1.5) + tag(0, -104, "done", LEAF)))
-f2 = floor(1, "#1a1a12", CHEDDAR, "WhatsApp bots", ["Handle chats by themselves", "and plug into Google", "Workspace, so nobody does", "the same job twice."], "Automation, Google APIs", fr)
+# WhatsApp bots: a giant phone with a conversation that plays out
+Q, GREEN = 13, "#0d4a38"
+def msg_in(n, t): K(n, Q, f"0%,{t}%{{opacity:0;transform:translateY(22px) scale(.9)}}{t+3}%,95%{{opacity:1;transform:none}}99%,100%{{opacity:0}}", "ease-out")
+for n, t in [("m1", 4), ("m2", 20), ("m3", 40), ("m4", 58), ("m5", 74)]: msg_in(n, t)
+K("typ", 1, "0%,100%{transform:none}40%{transform:translateY(-7px)}", "ease-in-out")
+K("typing", Q, "0%,9%{opacity:0}10%,19%{opacity:1}20%,30%{opacity:0}31%,39%{opacity:1}40%,100%{opacity:0}", "steps(1)")
+K("shake", 3.4, "0%,70%,100%{transform:none}76%{transform:rotate(-7deg)}82%{transform:rotate(6deg)}88%{transform:rotate(-4deg)}", "ease-in-out", "transform-box:fill-box;transform-origin:50% 100%")
+doodle = "".join(f'<g transform="translate({(i*131) % 900} {(i*83) % 480}) rotate({i*37 % 360}) scale(.5)" opacity=".13">{[FRIES, CUP, NUG, BURGER][i%4]}</g>' for i in range(26) if not ((i*131) % 900 < 300 and 40 < (i*83) % 480 < 400))
+def bub(n, x, y, w, ls, me):
+    c = "#1f8f5f" if me else "#25303b"
+    return f'<g class="{n}">{R(x, y, w, 18+len(ls)*22, c, 12)}' + "".join(T(x+14, y+25+k*22, l, 16) for k, l in enumerate(ls)) + "</g>"
+b = doodle + D(30, 92, "WhatsApp", 37) + D(30, 136, "bots", 37) + para(30, 186, ["Handle chats", "without a person", "waiting by the", "phone. They use", "Google Calendar", "and Sheets too."])
+b += R(304, 30, 320, 480, "#05080c", 38) + R(316, 42, 296, 480, BG, 28) + R(316, 42, 296, 62, "#17362c", 0) + f'<circle cx="348" cy="74" r="18" fill="{BG}"/>' + at(348, 85, BURGER, .28) + T(378, 72, "cecilburger bot", 16, FG, 1) + T(378, 92, "online", 13, LEAF)
+b += bub("m1", 330, 118, 206, ["Can we meet Friday?"], 0) + bub("m2", 384, 170, 214, ["Let me check the", "calendar..."], 1) + bub("m3", 374, 244, 224, ["2 pm is free, so I", "booked it for you."], 1) + bub("m4", 330, 318, 190, ["Wow, that's fast"], 0) + bub("m5", 384, 370, 214, ["Fresh from the", "fryer!"], 1)
+b += an("typing", R(528, 444, 70, 26, "#1f8f5f", 13) + "".join(an("typ", f'<circle cx="{546+k*17}" cy="457" r="4.500" fill="{FG}"/>', k*.15) for k in range(3)))
+cal = R(660, 46, 186, 168, FG, 12) + R(660, 46, 186, 36, TOMATO, 12) + R(660, 66, 186, 16, TOMATO, 0) + T(753, 71, "Calendar", 17, "#fff", 1, "middle") + "".join(R(674+c*33, 94+r*28, 25, 20, "#cfd6de", 4) for r in range(4) for c in range(5)) + f'<g class="m3">{R(674+4*33, 94+28, 25, 20, "#1f8f5f", 4)}<path d="M{680+4*33} 132l5 5l9-10" fill="none" stroke="#fff" stroke-width="3"/></g>'
+b += cal + an("shake", at(753, 466, FRIES, 2.5))
+chat = section("chat", GREEN, b)
 
-# lead bot: messages ride the belt, get scanned and sorted
-K("good", 8, "0%{opacity:0;transform:none}4%{opacity:1}38%,44%{transform:translateX(176px)}72%{transform:translateX(330px)}80%{opacity:1;transform:translate(352px,62px)}84%,100%{opacity:0;transform:translate(352px,78px)}")
-K("bad", 8, "0%{opacity:0;transform:none}4%{opacity:1}38%,44%{transform:translateX(176px)}53%{transform:translateX(228px)}61%{opacity:1;transform:translate(234px,74px)}65%,100%{opacity:0;transform:translate(234px,90px)}")
-K("yes", 8, "0%,39%{opacity:0}40%,58%{opacity:1}60%,100%{opacity:0}")
-K("scan", 2, "0%,100%{transform:translateY(0)}50%{transform:translateY(50px)}", "ease-in-out")
-K("belt", .9, "to{transform:translateX(28px)}")
-nu = '<clipPath id="bl"><rect x="0" y="-112" width="222" height="12"/><rect x="250" y="-112" width="90" height="12"/></clipPath>'
-nu += R(0, -112, 222, 12, EDGE, 6) + R(250, -112, 90, 12, EDGE, 6) + f'<g clip-path="url(#bl)"><path class="belt" d="M-28-106H420" stroke="{DIM}" stroke-width="3" stroke-dasharray="14 14"/></g>' + "".join(R(x, -100, 8, 100, STEEL, 0) for x in (24, 130))
-nu += f'<path d="M158-100V-192Q158-204 170-204H222Q234-204 234-192V-100" fill="none" stroke="{STEEL}" stroke-width="14"/><path d="M158-100V-192Q158-204 170-204H222Q234-204 234-192V-100" fill="none" stroke="{EDGE}" stroke-width="3"/>' + an("scan", f'<path d="M166-172H226" stroke="{LEAF}" stroke-width="3" opacity=".8"/>')
-for i, (k, n, c) in enumerate([("good", "DM", BLUE), ("bad", "comment", DIM), ("good", "story", "#f778ba"), ("good", "comment", LEAF)]):
-    nu += f'<g class="{k}" style="animation-delay:{i*2-8}s">{at(20, -114, NUG, 1.25)}{tag(20, -146, n, c)}</g>'
-    nu += an("yes", tag(196, -214, "lead!" if k == "good" else "skip", LEAF if k == "good" else TOMATO), i*2-8)
-nu += f'<path d="M222-38H290L282 0H230Z" fill="{STEEL}"/>' + T(256, -13, "skip", 15, DIM, 1, "middle") + at(372, 0, "".join(at(x, y, NUG) for x, y in [(-22, -24), (18, -26), (0, -34)]) + box(), 1.2) + T(368, -14, "leads", 16, BG, 1, "middle")
-f3 = floor(2, "#1d1512", BUN, "Lead bot", ["Answers DMs, comments and", "story replies on Instagram", "and Facebook, then sorts", "out who is a real lead."], "Node.js, SQLite, Claude API", nu)
+# lead bot: a bright nugget drop, messages bounce down to a bin
+N = 5.6
+pegs = [(x, y) for r, y in enumerate((150, 205, 260, 315)) for x in range(430 + (r % 2)*35, 850, 70)]
+bins = {470: 0, 640: 1, 810: 0}
+def drop_path(n, x0, end):
+    xs = [x0 + (end-x0)*k/4 + (14 if k % 2 else -14) * (0 < k < 4) for k in range(5)]
+    ys = [96, 136, 191, 246, 301]; f = [f"0%{{opacity:0;transform:translate({x0}px,70px)}}5%{{opacity:1}}"]
+    for k in range(1, 5):
+        t = 5 + k*15
+        f.append(f"{t}%{{transform:translate({xs[k]:.0f}px,{ys[k]}px) rotate({k*70}deg)}}" + f"{t+6}%{{transform:translate({(xs[k]+(xs[k+1] if k<4 else end))/2:.0f}px,{ys[k]-15}px) rotate({k*70+35}deg)}}")
+    K(n, N, "".join(f) + f"82%{{opacity:1;transform:translate({end}px,400px) rotate(360deg)}}86%,100%{{opacity:0;transform:translate({end}px,420px) rotate(360deg)}}")
+b = "".join(f'<path d="M{x} 0L{x+170} 0L{x-330} 500H{x-500}Z" fill="#fff" opacity=".13"/>' for x in range(0, 1400, 340))
+b += R(396, 62, 464, 420, "#e0aa2f", 22) + "".join(f'<circle cx="{x}" cy="{y}" r="7" fill="{DARK}"/><circle cx="{x-2}" cy="{y-2}" r="2.500" fill="#fff"/>' for x, y in pegs)
+for k, (x0, end, d) in enumerate([(480, 640, 0), (630, 470, 1.1), (780, 640, 2.2), (630, 640, 3.3), (480, 810, 4.4)]):
+    drop_path(f"n{k}", x0, end); b += f'<g class="n{k}" style="animation-delay:{d-N}s">{at(0, 9, NUG, 1.1)}</g>'
+for x, n, c in [(480, "DM", BLUE), (630, "comment", LEAF), (780, "story", PINK)]: b += R(x-50, 18, 100, 62, DARK, 10) + R(x-58, 70, 116, 16, DARK, 6) + T(x, 52, n, 17, c, 1, "middle")
+for x, w, n, c in [(470, 110, "skip", "#8a6a1d"), (640, 190, "real leads", TOMATO), (810, 84, "skip", "#8a6a1d")]: b += f'<path d="M{x-w/2} 404H{x+w/2}L{x+w/2-10} 482H{x-w/2+10}Z" fill="{c}"/>' + T(x, 452, n, 20, "#fff", 1, "middle")
+b += D(30, 290, "Lead", 72, DARK) + D(30, 356, "bot", 72, DARK) + para(32, 398, ["Answers DMs, comments and", "story replies, then picks", "out the real leads."], DARK) + at(150, 196, "".join(at(x, y, NUG) for x, y in [(-22, -24), (18, -26), (0, -34)]) + box(), 1.75)
+leads = section("leads", "#f2c14e", b)
 
-# creator data: data runs down the pipe and fills cups like a bar chart
-P = 8; lv = [.45, .7, .58, .92]
-K("flow", .8, "to{stroke-dashoffset:-32}")
-K("head", P, "0%,18%{transform:none}25%,43%{transform:translateX(88px)}50%,68%{transform:translateX(176px)}75%,93%{transform:translateX(264px)}100%{transform:none}", "ease-in-out")
-so = f'<path d="M-6-236H404" stroke="{STEEL}" stroke-width="18"/><path class="flow" d="M-6-236H404" stroke="{BLUE}" stroke-width="7" stroke-dasharray="4 12 10 6" stroke-linecap="round"/>'
-so += an("head", R(48, -232, 50, 52, STEEL, 8) + R(62, -182, 22, 14, EDGE, 3) + an("blink", f'<circle cx="73" cy="-206" r="5" fill="{LEAF}"/>'))
-for i, l in enumerate(lv):
-    x, a = 73 + i*88, i*25
-    K(f"st{i}", P, (f"0%,{a+2}%{{opacity:0}}" if i else "0%,2%{opacity:0}") + f"{a+2.1}%,{a+17}%{{opacity:1}}{a+17.1}%,100%{{opacity:0}}", "steps(1)")
-    K(f"fi{i}", P, f"0%,{a+3}%{{transform:scaleY(0)}}{a+17}%,98%{{transform:none}}100%{{transform:scaleY(0)}}", "linear", "transform-box:fill-box;transform-origin:50% 100%")
-    so += f'<g class="st{i}">{R(x-4, -168, 8, 160, BLUE, 2)}</g><clipPath id="u{i}"><path d="M{x-32}-128H{x+32}L{x+26}-3H{x-26}Z"/></clipPath><g clip-path="url(#u{i})"><g class="fi{i}">{R(x-34, -3-122*l, 68, 122*l, [BLUE, LEAF, CHEDDAR, TOMATO][i], 0)}{R(x-34, -3-122*l, 68, 6, "#fff", 0, 'opacity=".6"')}</g></g><path d="M{x-34}-130L{x-27}-6Q{x-26}-2 {x-22}-2H{x+22}Q{x+26}-2 {x+27}-6L{x+34}-130" fill="none" stroke="{FG}" stroke-width="4" stroke-linecap="round"/>'
-f4 = floor(3, "#111a26", BLUE, "Creator data", ["Collects creator and", "affiliate data, then pours", "it into dashboards plus", "Excel, PDF and slides."], "Python, Playwright, Flask", so)
+# creator data: a full-width sea of soda, finished files float on it like ice
+K("w1", 5, "to{transform:translateX(-220px)}"); K("w2", 8, "from{transform:translateX(-220px)}to{transform:none}")
+K("bob", 3.2, "0%,100%{transform:translateY(-6px) rotate(-5deg)}50%{transform:translateY(8px) rotate(5deg)}", "ease-in-out", BOX)
+K("rise", 6, "0%{opacity:0;transform:translateY(150px)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(0) scale(1.15)}", "ease-in")
+K("drip", 4, "0%,100%{transform:scaleY(.8)}50%{transform:scaleY(1.15)}", "ease-in-out", "transform-box:fill-box;transform-origin:50% 0")
+wave = lambda y, a: f"M-10 {y}" + "".join(f"q55 {-a} 110 0t110 0" for _ in range(6)) + "V460H-10Z"
+drips = "".join(an("drip", f'<path d="M{x-w} -2H{x+w}V{h}A{w} {w} 0 0 1 {x-w} {h}Z" fill="#f2c14e"/>', x*.013 % 4 - 4) for x, w, h in [(40, 22, 34), (96, 15, 12), (150, 26, 58), (214, 16, 20), (640, 17, 24), (700, 26, 64), (762, 15, 16), (816, 22, 40), (866, 16, 14)])
+b = drips + D(440, 78, "Creator data", 50, FG, "middle") + para(440, 116, ["Gathers creator and affiliate data,", "then turns it into things people can use."], "#cfe8ff", 18, 27, "middle")
+b += f'<g class="w2"><path d="{wave(232, 34)}" fill="#1f6feb"/></g>'
+for k, (x, n, c) in enumerate([(120, "dashboard", LEAF), (332, "Excel", CHEDDAR), (544, "PDF", TOMATO), (756, "slides", BUN)]):
+    b += an("bob", f'<rect x="{x-66}" y="186" width="132" height="84" rx="16" fill="#e4f7ff" opacity=".94"/><path d="M{x-52} 200H{x+20}" stroke="#fff" stroke-width="7" stroke-linecap="round"/>' + "".join(R(x-44+q*24, 244-h, 15, h, c, 3) for q, h in enumerate([14, 24, 18, 32])) + T(x, 262, n, 15, BG, 1, "middle"), -k*.8)
+b += f'<g class="w1"><path d="{wave(268, 30)}" fill="{BLUE}" opacity=".82"/></g>' + "".join(an("rise", f'<circle cx="{(x*61+30) % 880}" cy="{292+x*17 % 60}" r="{4+x%4*3}" fill="none" stroke="#fff" stroke-width="2.500" opacity=".75"/>', x*.43 % 6 - 6) for x in range(22))
+for k, (x, n) in enumerate([(150, "profiles"), (440, "posts"), (720, "affiliates")]): b += an("rise", f'<circle cx="{x}" cy="340" r="50" fill="{BG}" opacity=".85"/><circle cx="{x-18}" cy="318" r="7" fill="#fff" opacity=".6"/>' + T(x, 346, n, 15, FG, 1, "middle"), -k*2)
+soda = section("soda", "#0a2647", b)
 
-# team KPIs: activity leaves the laptops and prints as a report
-K("type", 2.4, "0%{transform:scaleX(0)}70%,100%{transform:none}", "steps(8)", "transform-box:fill-box;transform-origin:0 50%")
-K("wire", 1, "to{stroke-dashoffset:-30}")
-K("print", 7, "0%{transform:translateY(176px)}60%,92%{transform:none;opacity:1}100%{transform:translateY(-14px);opacity:0}", "steps(16)")
-pr = ""
-for j, y in enumerate((-122, 0)):
-    pr += f'<path class="wire" d="M128 {y-34}H196V-40H236" fill="none" stroke="{[LEAF, BLUE][j]}" stroke-width="4" stroke-dasharray="8 22" stroke-linecap="round"/>' + R(20, y-84, 112, 72, STEEL, 7) + R(27, y-77, 98, 58, BG, 3) + R(8, y-12, 136, 12, EDGE, 5)
-    pr += "".join(an("type", R(35+(n % 2)*10, y-68+n*13, [52, 66, 38, 56][(n+j) % 4], 5, [LEAF, BLUE, CHEDDAR, TOMATO][(n+j) % 4], 2), n*.35+j*.5) for n in range(4))
-pr += R(0, -122, 152, 8, STEEL, 2)
-pp = R(252, -250, 130, 190, FG, 3) + T(264, -226, "team report", 15, BG, 1) + "".join(R(264, -212+n*20, w, 11, [LEAF, BLUE, CHEDDAR, TOMATO, BUN][n], 2) for n, w in enumerate([92, 64, 78, 46, 84])) + "".join(R(264, -106+n*11, w, 4, "#9aa4b0", 2) for n, w in enumerate([100, 84, 94]))
-pr += '<clipPath id="sl"><rect x="240" y="-256" width="154" height="190"/></clipPath><g clip-path="url(#sl)"><g class="print">' + pp + "</g></g>" + R(228, -72, 178, 72, STEEL, 9) + R(244, -72, 146, 9, BG, 3) + an("blink", f'<circle cx="252" cy="-32" r="7" fill="{LEAF}"/>') + R(320, -38, 64, 12, EDGE)
-f5 = floor(4, "#1b1419", TOMATO, "Team KPIs", ["Collects the dev team's", "activity, writes the", "reports and publishes them", "without anyone asking."], "Python, SQLite, Nginx", pr)
+# team KPIs: a huge receipt prints down the page and gets stamped
+Z = 9
+K("feed", Z, "0%{transform:translateY(-450px)}52%,94%{transform:none}100%{transform:translateY(-450px)}", "steps(26)")
+K("stamp", Z, "0%,60%{opacity:0;transform:scale(2.600) rotate(0deg)}64%{opacity:1;transform:scale(.92) rotate(-14deg)}67%,91%{opacity:1;transform:rotate(-14deg)}93%,100%{opacity:0;transform:rotate(-14deg)}", "ease-in", BOX)
+rows = [("commits", "counted"), ("activity", "collected"), ("report", "written"), ("page", "published"), ("chasing people", "none")]
+zig = "".join(f"l-11 {12 if q%2==0 else -12}" for q in range(34))
+rc = f'<path d="M463 0H837V436{zig}V0Z" fill="{FG}"/>' + D(650, 74, "cecilburger", 30, DARK, "middle") + T(650, 102, "team report", 17, "#59636e", 0, "middle") + f'<path d="M486 122H814M486 318H814" stroke="{DARK}" stroke-width="2" stroke-dasharray="7 6"/>'
+rc += "".join(T(486, 156+q*34, l, 18, DARK) + T(814, 156+q*34, v, 18, DARK, 1, "end") for q, (l, v) in enumerate(rows)) + "".join(R(500+q*9.8, 340, [3, 6, 4, 7, 2][q*7 % 5], 56, DARK, 0) for q in range(31)) + T(650, 420, "no one had to ask", 16, "#59636e", 0, "middle")
+b = "".join(f'<circle cx="{(q*97+20) % 880}" cy="{(q*61+30) % 500}" r="26" fill="#fff" opacity=".05"/>' for q in range(44))
+b += f'<clipPath id="rc"><rect x="440" y="20" width="430" height="480"/></clipPath><g clip-path="url(#rc)"><g class="feed">{rc}{an("stamp", R(540, 330, 220, 78, "none", 10, f"""stroke="{TOMATO}" stroke-width="7" """) + D(650, 381, "ORDER UP", 33, TOMATO, "middle"))}</g></g>' + R(436, 0, 428, 26, DARK, 0) + R(452, 14, 396, 8, "#000", 4)
+b += D(32, 120, "Team", 78, "#fff") + D(32, 194, "KPIs", 78, "#fff") + para(34, 248, ["Watches what the dev team", "ships, writes it up and", "publishes the report."], "#fff", 20, 30) + at(120, 478, CUP, 1.35) + at(268, 478, BURGER, 1.35)
+kpi = section("kpi", "#b5382a", b)
 
 # ---- assembly line: every burger moves one station per beat and gets one more layer
-B, GAP, X0 = 3, 128, 74
+B, GAP, X0 = 3, 142, 85
 K("move", B, f"0%,62%{{transform:none}}92%,100%{{transform:translateX({GAP}px)}}", "ease-in-out")
 K("drop", B, "0%,8%{transform:translateY(-104px)}30%{transform:none}36%{transform:translateY(-6px)}42%,100%{transform:none}", "ease-in")
 K("claw", B, "0%,8%{transform:none}16%{transform:translateY(16px)}30%,100%{transform:none}", "ease-in-out")
@@ -142,19 +160,16 @@ K("roll", B, f"0%,62%{{transform:none}}92%,100%{{transform:translateX({GAP}px)}}
 LAY = [(f'<path d="M-46-16H46V-8Q46 0 34 0H-34Q-46 0-46-8Z" fill="{BUN}"/>', 0), (R(-44, -8, 42, 8, TOMATO) + R(2, -8, 42, 8, TOMATO), -17), (R(-47, -14, 94, 14, "#5e2f1e", 7) + R(-47, -14, 94, 8, "#8f4e34", 4), -26),
   (f'<path d="M-46-7H46V-2L26 0L14 10L2 0H-24L-34 7L-46-2Z" fill="{CHEDDAR}"/>', -41), (f'<path d="M-50-8H50V-2' + "q-5 10-10 0" * 10 + f'Z" fill="{LEAF}"/>', -48), (at(-47, -37, MARK_TOP, .94), -57)]
 INFO = [("DevOps", BUN, ["Docker", "Linux, Nginx", "PM2"]), ("Data", TOMATO, ["PostgreSQL", "SQLite, Redis", "BullMQ"]), ("Back-end", "#d98a6a", ["Node.js", "Fastify", "Python, Flask"]), ("Automation", CHEDDAR, ["Playwright", "webhooks", "reports"]), ("AI", LEAF, ["Claude API", "LLM agents", "chatbots"]), ("Front-end", BUN, ["TypeScript", "React, Next.js", "Three.js"])]
-a = R(0, 0, W, ASM, "#141a22", 0) + T(24, 36, "The stack, built fresh", 23, FG, 1) + R(0, 52, 790, 10, STEEL, 0)
+a = R(0, 0, W, ASM, "#f6ead2", 0) + "".join(R(q*40, 0 if q % 2 else 14, 40, 14, DARK, 0) for q in range(22)) + D(440, 74, "The stack, built fresh", 34, DARK, "middle") + R(0, 92, W, 10, EDGE, 0)
 for i, (n, c, ls) in enumerate(INFO):
     x = X0 + i * GAP
-    a += an("claw", f'<path d="M{x} 62V82M{x-20} 94V84H{x+20}V94" fill="none" stroke="#aab4c0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
-mv = "".join(at(X0+i*GAP, 226, "".join(at(0, y, l) for l, y in LAY[:i]) + at(0, LAY[i][1], an("drop", LAY[i][0]))) for i in range(6))
-a += f'<clipPath id="as"><rect y="62" width="790" height="200"/></clipPath><g clip-path="url(#as)"><g class="move">{mv}</g>{R(0, 226, 790, 22, EDGE, 0)}<path class="roll" d="M{-GAP*2} 237H900" stroke="{BG}" stroke-width="5" stroke-dasharray="20 12" stroke-linecap="round"/></g>'
-a += "".join(T(X0+i*GAP, 276, n, 18, c, 1, "middle") + "".join(T(X0+i*GAP, 299+k*20, l, 14, FG, 0, "middle") for k, l in enumerate(ls)) for i, (n, c, ls) in enumerate(INFO)) + R(0, 358, W, 12, EDGE, 0)
-asm = f'<g transform="translate(0 {GROUND})">{a}</g>'
-
-# ---- food lift through every floor
-stops = [0, 280, 560, 840, 1120, 1440]
-K("lift", 22, "".join(f"{i*9}%,{i*9+5}%{{transform:translateY({s}px)}}" for i, s in enumerate(stops)) + "".join(f"{54+(i+1)*9-9}%,{54+(i+1)*9-4}%{{transform:translateY({s}px)}}" for i, s in enumerate(stops[::-1][1:])) + "100%{transform:none}", "ease-in-out")
-lift = f'<clipPath id="lf"><rect x="796" y="{F0}" width="68" height="{STREET-F0-12}"/></clipPath>{R(790, F0, 80, STREET-F0-12, "#080c12", 0)}<path d="M793 {F0}V{STREET-12}M867 {F0}V{STREET-12}" stroke="{EDGE}" stroke-width="6"/><g clip-path="url(#lf)"><g class="lift"><path d="M830 {F0-1500}V{F0+150}" stroke="{DIM}" stroke-width="3"/>{R(798, F0+150, 64, 110, STEEL, 6)}{R(804, F0+158, 52, 94, "#ffe2ad", 4)}{at(830, F0+250, BURGER, .46)}</g></g>'
+    a += an("claw", f'<path d="M{x} 102V122M{x-20} 134V124H{x+20}V134" fill="none" stroke="{EDGE}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
+mv = "".join(at(X0+i*GAP, 262, "".join(at(0, y, l) for l, y in LAY[:i]) + at(0, LAY[i][1], an("drop", LAY[i][0]))) for i in range(6))
+a += f'<clipPath id="as"><rect y="102" width="{W}" height="186"/></clipPath><g clip-path="url(#as)"><g class="move">{mv}</g>{R(0, 262, W, 22, STEEL, 0)}<path class="roll" d="M{-GAP*2} 273H1000" stroke="{DIM}" stroke-width="5" stroke-dasharray="20 15.500" stroke-linecap="round"/></g>'
+for i, (n, c, ls) in enumerate(INFO):
+    x = X0 + i * GAP
+    a += R(x-60, 294, 120, 25, c, 8) + T(x, 312, n, 16, DARK, 1, "middle") + "".join(T(x, 337+k*18, l, 14, DARK, 0, "middle") for k, l in enumerate(ls))
+asm = f'<g transform="translate(0 {TOPY["stack"]})">{a}</g>'
 
 # ---- street
 K("scoot", 9, "0%{transform:translateX(-160px)}100%{transform:translateX(1040px)}")
@@ -166,10 +181,10 @@ car = f'<path d="M0-20L-150-44V6Z" fill="{FG}" opacity=".1"/>' + R(0, -40, 150, 
 s = R(0, 0, W, ST, "#0b1220", 0) + R(0, 0, W, 70, "#171e28", 0) + "".join(f'<path d="M{i*40} 0H{(i+1)*40}V14A20 14 0 0 1 {i*40} 14Z" fill="{BUN if i%2==0 else STEEL}"/>' for i in range(22))
 s += R(36, 36, 112, 40, BG, 9, f'stroke="{TOMATO}" stroke-width="3"') + an("neon", glow(92, 65, "OPEN", TOMATO, 26, "middle")) + T(172, 63, "Order at sparkinnovation.id", 20, FG, 1) + T(850, 63, "Jakarta, GMT+7", 18, DIM, 0, "end")
 s += R(0, 82, W, 12, EDGE, 0) + R(0, 94, W, 90, "#10151c", 0) + f'<path d="M0 138H880" stroke="{CHEDDAR}" stroke-width="4" stroke-dasharray="34 26" opacity=".5"/>' + an("car", at(0, 130, car, .9)) + an("scoot", at(0, 176, scooter))
-street = f'<g transform="translate(0 {STREET})">{s}</g>'
+street = f'<g transform="translate(0 {TOPY['street']})">{s}</g>'
 
-body = f'<clipPath id="all"><rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12"/></clipPath><g clip-path="url(#all)">{sky}{f1}{f2}{f3}{f4}{f5}{asm}{lift}{street}{ticker}</g>'
-put("restaurant", svg(W, H, "cecilburger, a restaurant where every floor is one of my projects", body, "".join(css)))
+body = f'<clipPath id="all"><rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12"/></clipPath><g clip-path="url(#all)">{sky}{crm}{chat}{leads}{soda}{kpi}{asm}{street}{ticker}</g>'
+put("restaurant", svg(W, H, "cecilburger, an animated burger shop tour through my projects", body, "".join(css)))
 
 # profile picture, kept inside the circle GitHub crops to
 put("avatar", f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="{BG}"/><g transform="translate(31 42) scale(1.38)">{MARK_TOP}{MARK_LOW}</g></svg>')
