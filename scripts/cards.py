@@ -22,7 +22,7 @@ for col, words, rows in LAYERS:
             art += f'<text class="p b" x="{30+p*CW:.1f}" y="{y}" textLength="{(q-p)*CW:.1f}" style="font-size:14.3px;fill:{col};animation-delay:{1.1+n*.06:.2f}s">{t}</text>'
         y += 15.5; n += 1
     y += 4
-info = [("role", "AI Engineer"), ("also", "IT Project Manager"), ("based", "Jakarta, GMT+7"), ("code", "TypeScript, Python, SQL"), ("tools", "Claude Code"), ("rule", "if I do it twice,"), ("", "I automate it")]
+info = [("role", "AI Engineer"), ("also", "IT Project Manager"), ("based", "Jakarta, GMT+7"), ("code", "TypeScript, Python, SQL"), ("builds", "AI CRMs, chatbots, scrapers"), ("", "and automatic reports"), ("rule", "if I do it twice,"), ("", "I automate it")]
 X = 454
 right = f'<g class="p" style="animation-delay:1.3s"><text class="b" x="{X}" y="122" style="font-size:32px;fill:{BUN}">cecil</text><path d="M{X} 142H850" stroke="{LINE}" stroke-width="1.500"/></g>'
 for i, (k, v) in enumerate(info):
