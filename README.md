@@ -1,15 +1,6 @@
-<img src="assets/shop.svg" width="100%" alt="cecilburger. AI Engineer and IT Project Manager, Jakarta. If I do it twice, I automate it.">
+<a href="https://sparkinnovation.id/"><img src="assets/restaurant.svg" width="100%" alt="cecilburger, an animated restaurant. AI Engineer and IT Project Manager in Jakarta. Each floor is a project: AI CRM, WhatsApp bots, lead bot, creator data and team KPIs. The ground floor builds a burger from the tech stack."></a>
 
-I'm Cecil. I build AI systems that take over repetitive work. Every station in this kitchen is something I've made.
-
-<p align="center">
-<img src="assets/station-grill.svg" width="390" alt="Grill: AI CRM">
-<img src="assets/station-fryer.svg" width="390" alt="Fryer: WhatsApp automation">
-<img src="assets/station-nuggets.svg" width="390" alt="Nuggets: lead bot">
-<img src="assets/station-soda.svg" width="390" alt="Soda machine: creator data">
-<img src="assets/station-printer.svg" width="390" alt="Receipt printer: team KPIs">
-<a href="https://sparkinnovation.id/"><img src="assets/station-window.svg" width="390" alt="Order window: sparkinnovation.id"></a>
-</p>
+I'm Cecil. I build AI systems that take over repetitive work. Every floor of this restaurant is something I've made.
 
 <details>
 <summary><b>Read the full menu</b></summary>
