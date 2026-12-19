@@ -21,7 +21,7 @@ steam = lambda x, y, d: an("steam", f'<path d="M{x} {y}q-7-9 0-18t0-18" fill="no
 
 
 W, SKY, TICK = 880, 400, 46
-HEIGHTS = dict(crm=410, chat=480, leads=500, soda=440, kpi=500, stack=384, street=184)
+HEIGHTS = dict(crm=410, chat=552, leads=500, soda=440, kpi=500, stack=384, street=184)
 TOPY, _y = {}, SKY + TICK
 for _n, _h in HEIGHTS.items(): TOPY[_n] = _y; _y += _h
 H, ASM, ST = _y, HEIGHTS['stack'], HEIGHTS['street']
@@ -91,16 +91,16 @@ for n, t in [("m1", 4), ("m2", 20), ("m3", 40), ("m4", 58), ("m5", 74)]: msg_in(
 K("typ", 1, "0%,100%{transform:none}40%{transform:translateY(-7px)}", "ease-in-out")
 K("typing", Q, "0%,9%{opacity:0}10%,19%{opacity:1}20%,30%{opacity:0}31%,39%{opacity:1}40%,100%{opacity:0}", "steps(1)")
 K("shake", 3.4, "0%,70%,100%{transform:none}76%{transform:rotate(-7deg)}82%{transform:rotate(6deg)}88%{transform:rotate(-4deg)}", "ease-in-out", "transform-box:fill-box;transform-origin:50% 100%")
-doodle = "".join(f'<g transform="translate({(i*131) % 900} {(i*83) % 480}) rotate({i*37 % 360}) scale(.5)" opacity=".13">{[FRIES, CUP, NUG, BURGER][i%4]}</g>' for i in range(26) if not ((i*131) % 900 < 300 and 40 < (i*83) % 480 < 400))
+doodle = "".join(f'<g transform="translate({(i*131) % 900} {(i*83) % 552}) rotate({i*37 % 360}) scale(.5)" opacity=".13">{[FRIES, CUP, NUG, BURGER][i%4]}</g>' for i in range(26) if not ((i*131) % 900 < 300 and 40 < (i*83) % 552 < 400))
 def bub(n, x, y, w, ls, me):
     c = "#1f8f5f" if me else "#25303b"
-    return f'<g class="{n}">{R(x, y, w, 18+len(ls)*22, c, 12)}' + "".join(T(x+14, y+25+k*22, l, 16) for k, l in enumerate(ls)) + "</g>"
+    return f'<g class="{n}">{R(x, y, w, 18+len(ls)*22, c, 18)}' + "".join(T(x+14, y+25+k*22, l, 16) for k, l in enumerate(ls)) + "</g>"
 b = doodle + D(30, 92, "WhatsApp", 37) + D(30, 136, "bots", 37) + para(30, 186, ["Handle chats", "without a person", "waiting by the", "phone. They use", "Google Calendar", "and Sheets too."])
-b += R(304, 30, 320, 480, "#05080c", 38) + R(316, 42, 296, 480, BG, 28) + R(316, 42, 296, 62, "#17362c", 0) + f'<circle cx="348" cy="74" r="18" fill="{BG}"/>' + at(348, 85, BURGER, .28) + T(378, 72, "cecilburger bot", 16, FG, 1) + T(378, 92, "online", 13, LEAF)
+b += R(302, 26, 324, 500, "#05080c", 46, f'stroke="{EDGE}" stroke-width="2"') + '<clipPath id="scr"><rect x="314" y="38" width="300" height="476" rx="35"/></clipPath><g clip-path="url(#scr)">' + R(314, 38, 300, 476, BG, 0) + R(314, 38, 300, 68, "#17362c", 0) + "</g>" + R(328, 468, 226, 34, "#25303b", 17) + T(346, 490, "Message", 15, DIM) + '<circle cx="581" cy="485" r="17" fill="#1f8f5f"/><path d="M574 477L591 485L574 493L577 485Z" fill="#fff"/>' + f'<circle cx="348" cy="74" r="18" fill="{BG}"/>' + at(348, 85, BURGER, .28) + T(378, 72, "cecilburger bot", 16, FG, 1) + T(378, 92, "online", 13, LEAF)
 b += bub("m1", 330, 118, 206, ["Can we meet Friday?"], 0) + bub("m2", 384, 170, 214, ["Let me check the", "calendar..."], 1) + bub("m3", 374, 244, 224, ["2 pm is free, so I", "booked it for you."], 1) + bub("m4", 330, 318, 190, ["Wow, that's fast"], 0) + bub("m5", 384, 370, 214, ["Fresh from the", "fryer!"], 1)
-b += an("typing", R(528, 444, 70, 26, "#1f8f5f", 13) + "".join(an("typ", f'<circle cx="{546+k*17}" cy="457" r="4.500" fill="{FG}"/>', k*.15) for k in range(3)))
+b += an("typing", R(528, 437, 70, 26, "#1f8f5f", 13) + "".join(an("typ", f'<circle cx="{546+k*17}" cy="450" r="4.500" fill="{FG}"/>', k*.15) for k in range(3)))
 cal = R(660, 46, 186, 168, FG, 12) + R(660, 46, 186, 36, TOMATO, 12) + R(660, 66, 186, 16, TOMATO, 0) + T(753, 71, "Calendar", 17, "#fff", 1, "middle") + "".join(R(674+c*33, 94+r*28, 25, 20, "#cfd6de", 4) for r in range(4) for c in range(5)) + f'<g class="m3">{R(674+4*33, 94+28, 25, 20, "#1f8f5f", 4)}<path d="M{680+4*33} 132l5 5l9-10" fill="none" stroke="#fff" stroke-width="3"/></g>'
-b += cal + an("shake", at(753, 466, FRIES, 2.5))
+b += cal + an("shake", at(753, 526, FRIES, 2.8))
 chat = section("chat", GREEN, b)
 
 # lead bot: a bright nugget drop, messages bounce down to a bin
