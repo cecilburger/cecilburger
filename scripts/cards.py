@@ -1,93 +1,32 @@
-"""Draws the burger shop: every picture in assets/ except the contribution graph.
-Font: Fredoka (SIL Open Font License), a small subset is embedded in each SVG."""
-import os, re
-from kawaii import font, face, INK, PINK
+"""Draws every picture in assets/ except the contribution graph."""
+import os
+from kit import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
-RED, DRED, MUS, CREAM = "#E8483A", "#B93226", "#FFC531", "#FFF4DC"
+def save(name, w, h, label, body, css="", r=14, top=0):
+    open(f"{OUT}/{name}.svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {top} {w} {h-top}" role="img" aria-label="{label}">{DEFS}<style>{fonts(body)}{css}@media(prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style><clipPath id="r"><rect y="{top}" width="{w}" height="{h-top}" rx="{r}"/></clipPath><g clip-path="url(#r)">{body}</g></svg>')
 
-def save(name, w, h, label, body, css=""):
-    text = "".join(re.findall(r">([^<>]+)<", body)).replace("&amp;", "&") + " "
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="{label}"><style>
-@font-face{{font-family:F;src:url(data:font/woff2;base64,{font(text)}) format("woff2")}}
-text{{font-family:F,"Arial Rounded MT Bold","Segoe UI",sans-serif;font-weight:600;fill:{INK}}}.c{{text-anchor:middle}}.w{{fill:#fff}}
-.eye{{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}}
-.hop{{animation:hop 1.6s ease-in-out infinite}}.sway{{animation:sway 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}}
-@keyframes blink{{0%,93%,100%{{transform:none}}96%{{transform:scaleY(.1)}}}}
-@keyframes hop{{0%,60%,100%{{transform:none}}30%{{transform:translateY(-9px)}}}}
-@keyframes sway{{0%,100%{{transform:rotate(-5deg)}}50%{{transform:rotate(5deg)}}}}
-{css}@media(prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
-</style><clipPath id="r"><rect width="{w}" height="{h}" rx="26"/></clipPath><g clip-path="url(#r)">{body}</g></svg>'''
-    open(f"{OUT}/{name}.svg", "w").write(svg)
+# hero: the closed burger opens into an exploded view
+names = ["DevOps", "Data", "Back-end", "Automation", "AI", "Front-end"]
+ys, mid = [500, 428, 384, 308, 254, 196], [-23, -13, -25, -28, -18, -44]
+hero = f'<rect width="880" height="560" fill="{RED}"/><ellipse cx="580" cy="504" rx="150" ry="11" fill="{INK}" opacity=".35"/>'
+for i, ((b, off), y) in enumerate(zip(STACK, ys)):
+    hero += f'<g transform="translate(580 {y})"><g class="o" style="--d:{430+off-y}px">{b}</g></g>'
+for n, y, m in zip(names, ys, mid):
+    hero += f'<g class="l"><path d="M724 {y+m}H752" stroke="{PAPER}" stroke-width="2"/><text x="760" y="{y+m+7}" font-size="21" fill="{PAPER}">{n}</text></g>'
+hero += f'<text class="h" x="40" y="262" font-size="118" letter-spacing="-5" fill="{PAPER}">Cecil</text><text x="46" y="316" font-size="29" fill="{PAPER}">AI Engineer, Jakarta</text><text x="46" y="466" font-size="25" fill="{PAPER}">If I do it twice,</text><text x="46" y="498" font-size="25" fill="{PAPER}">I automate it.</text>'
+save("hero", 880, 560, "Cecil, AI Engineer, Jakarta. If I do it twice, I automate it.", hero,
+     ".o{animation:o 1.1s cubic-bezier(.2,.8,.2,1) .5s backwards}.l{animation:l .5s ease-out 1.4s backwards}@keyframes o{from{transform:translateY(var(--d))}}@keyframes l{from{opacity:0}}")
 
-def at(x, y, body, s=1, cls="", delay=0):
-    return f'<g transform="translate({x} {y}) scale({s})"><g class="{cls}" style="animation-delay:{delay}s">{body}</g></g>'
-seed = lambda *p: "".join(f'<ellipse cx="{x}" cy="{y}" rx="5" ry="3" fill="#FFF4DC" transform="rotate({r} {x} {y})"/>' for x, y, r in p)
+# one card per layer, with a close crop of that layer running across the top
+MENU = [("front-end", "Front-end", TOP, 78, ["TypeScript, React, Next.js", "Tailwind CSS, Three.js"]), ("ai", "AI", LETTUCE, 48, ["Claude API, LLM agents, tool use", "Chatbots, prompt engineering"]),
+ ("automation", "Automation", CHEESE, 53, ["Playwright, webhooks", "API integrations, scheduled reports"]), ("back-end", "Back-end", PATTY, 70, ["Node.js, Fastify, Express", "Python, Flask"]),
+ ("data", "Data", TOMATO, 46, ["PostgreSQL, SQLite, Redis", "BullMQ, pandas"]), ("devops", "DevOps", HEEL, 64, ["Docker Compose, Linux", "Nginx, PM2"])]
+for f, t, b, y, ls in MENU:
+    save("layer-" + f, 400, 190, t + ": " + ", ".join(ls), f'<rect width="400" height="190" fill="{PAPER}"/>' + at(200, y, b, 2.3 if b is TOMATO else 1.62)
+         + f'<text class="h" x="24" y="122" font-size="25" fill="{INK}">{t}</text>' + "".join(f'<text x="24" y="{148+n*23}" font-size="17.500" fill="#5B4640">{l}</text>' for n, l in enumerate(ls)))
 
-# ingredients, centred on x=0 and standing on y=0
-BUN = '<path d="M-55 0Q-62 0-62-10Q-58-66 0-66T62-10Q62 0 55 0Z" fill="#EDA04C"/><path d="M-46-30Q-38-48-22-54" fill="none" stroke="#FFD9A0" stroke-width="6" stroke-linecap="round"/>' + seed((-4,-54,10),(18,-50,25),(36,-40,40))
-LET = '<path d="M-64-24Q-64-40-50-40H50Q64-40 64-24V-12Q54 4 42-8Q30 6 18-8Q6 6-6-8Q-18 6-30-8Q-42 6-52-6Q-62 0-64-12Z" fill="#62BB4C"/><path d="M-64-24Q-64-40-50-40H50Q64-40 64-24Q60-32 50-32H-50Q-60-32-64-24Z" fill="#95DA78"/>'
-CHE = '<path d="M-60-40H60V-16L46-12L34 2Q30 6 26 2L14-12H-34L-42-2Q-46 2-50-2L-60-14Z" fill="#FFB02E"/><path d="M-60-40H60V-33H-60Z" fill="#FFD27A"/>'
-PAT = '<rect x="-62" y="-42" width="124" height="42" rx="20" fill="#5A2A12"/><rect x="-62" y="-42" width="124" height="35" rx="17" fill="#87451F"/>'
-TOM = '<rect x="-58" y="-38" width="116" height="38" rx="18" fill="#B93226"/><rect x="-58" y="-38" width="116" height="31" rx="15" fill="#F05A4A"/>'
-BOT = '<path d="M-58-40H58V-22Q58 0 36 0H-36Q-58 0-58-22Z" fill="#E08F3C"/><path d="M-58-40H58V-32H-58Z" fill="#FFD9A0"/>'
-def mini(n, f=True):
-    "a burger with the first n layers; the top one has the face"
-    L = [(BOT, 0, -15), (PAT, -30, -24), (CHE, -54, -25), (LET, -76, -22), (BUN, -100, -26)][:n]
-    return "".join(at(0, y, b) for b, y, _ in L) + (face(0, L[-1][1] + L[-1][2], .9, "#fff" if n == 2 else INK) if f else "")
-FRY = "".join(f'<rect x="{x}" y="{y}" width="13" height="70" rx="3" fill="{c}"/>' for x, y, c in [(-38,-104,"#FFD257"),(-24,-118,"#FFC02E"),(-10,-108,"#FFD257"),(4,-122,"#FFC02E"),(18,-106,"#FFD257"),(30,-114,"#FFC02E")]) + '<path d="M-48-68Q0-48 48-68L38-6Q37 0 30 0H-30Q-37 0-38-6Z" fill="#E8483A"/>' + face(0, -32, .85)
-CUP = '<path d="M8-96L18-134H34" fill="none" stroke="#E8483A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-36-86H36L28-6Q27 0 20 0H-20Q-27 0-28-6Z" fill="#8FD3E8"/><path d="M-34-66H34L30-24H-30Z" fill="#E4F7FC"/><rect x="-42" y="-98" width="84" height="14" rx="7" fill="#fff"/>' + face(0, -47, .75)
-KET = '<path d="M-7-118H7L11-96H-11Z" fill="#B93226"/><path d="M-28-72Q-28-98 0-98T28-72V-10Q28 0 18 0H-18Q-28 0-28-10Z" fill="#E8483A"/><rect x="-28" y="-62" width="56" height="38" fill="#FFF4DC"/>' + face(0, -45, .66)
-HEART = lambda x, y, s, d: at(x, y, f'<path d="M0 8C-16-4-10-16 0-8C10-16 16-4 0 8Z" fill="{RED}"/>', s, "hop", d)
-awning = lambda w, n, h: "".join(f'<path d="M{i*w/n} 0H{(i+1)*w/n}V{h}A{w/n/2} {w/n/2} 0 0 1 {i*w/n} {h}Z" fill="{RED if i%2==0 else "#fff"}"/>' for i in range(n))
-check = lambda w, y, s, c: "".join(f'<rect x="{i*s}" y="{y+(i%2)*s}" width="{s}" height="{s}" fill="{c}"/>' for i in range(w//s+1))
-
-# 1. shop front
-def layer(k, y, body, label, lx=0, col="w", dy=-14):
-    return f'<g transform="translate(655 {y})"><g class="in" style="animation-delay:{k*.25:.2f}s"><g class="bob" style="--y:{-2*k}px;animation-delay:{2+k*.1:.1f}s"><g transform="scale(2.75 1.5)">{body}</g><text class="c {col}" x="0" y="{dy}" font-size="27">{label}</text></g></g></g>'
-bigbun = '<path d="M-150 0Q-168 0-168-20C-164-112-92-152 0-152S164-112 168-20Q168 0 150 0Z" fill="#EDA04C"/><path d="M-134-62Q-120-100-84-120" fill="none" stroke="#FFD9A0" stroke-width="11" stroke-linecap="round"/>' + "".join(f'<ellipse cx="{x}" cy="{y}" rx="10" ry="6" fill="#FFF4DC" transform="rotate({r} {x} {y})"/>' for x,y,r in [(-38,-128,-20),(10,-134,8),(58,-122,24),(98,-96,38),(-8,-108,12)]) + face(0, -70, 1.55)
-front = (f'<rect width="880" height="640" fill="{MUS}"/><circle cx="655" cy="350" r="290" fill="#FFD666"/>'
-  f'<rect y="560" width="880" height="80" fill="{RED}"/><ellipse cx="655" cy="572" rx="196" ry="15" fill="{DRED}"/>'
-  '<text x="40" y="282" font-size="140">Cecil</text><text x="46" y="346" font-size="30">AI Engineer, Jakarta</text>'
-  f'<path d="M70 384H376Q396 384 396 404V420L446 408L396 450V474Q396 494 376 494H70Q50 494 50 474V404Q50 384 70 384Z" fill="{CREAM}"/><text x="78" y="430" font-size="30">If I do it twice,</text><text x="78" y="468" font-size="30">I automate it!</text>'
-  '<text class="w" x="46" y="610" font-size="30">Fresh AI, made to order</text>'
-  + HEART(418, 190, 1.7, 0) + HEART(452, 236, 1.1, .5) + HEART(420, 330, 1.2, .9)
-  + layer(0, 570, BOT, "DevOps", col="", dy=-18) + layer(1, 506, TOM, "Data", dy=-20) + layer(2, 446, PAT, "Back-end", dy=-25)
-  + layer(3, 388, CHE, "Automation", col="", dy=-26) + layer(4, 334, LET, "AI", dy=-19)
-  + f'<g transform="translate(655 270)"><g class="in" style="animation-delay:1.25s"><g class="bob" style="--y:-10px;animation-delay:2.5s">{bigbun}<text class="c" y="-14" font-size="27">Front-end</text></g></g></g>'
-  + awning(880, 11, 48))
-save("shop", 880, 640, "Cecil, AI Engineer, Jakarta", front,
-  ".in{animation:drop .6s cubic-bezier(.3,1.35,.6,1) backwards}.bob{animation:bob 3.6s ease-in-out infinite}@keyframes drop{from{transform:translateY(-640px)}to{transform:none}}@keyframes bob{0%,100%{transform:none}50%{transform:translateY(var(--y))}}")
-
-# 2. section signs
-for name, t in [("sign-menu", "On the menu"), ("sign-kitchen", "In the kitchen"), ("sign-order", "Order here")]:
-    save(name, 880, 110, t, f'<rect width="880" height="110" fill="{RED}"/>{check(880, 0, 11, "#fff")}{check(880, 88, 11, "#fff")}<text class="c w" x="440" y="70" font-size="42">{t}</text>'
-         + at(250, 84, mini(5), .38, "hop") + at(630, 86, CUP, .5, "hop", .5))
-
-# 3. menu cards
-MENU = [("front-end", "Front-end", BUN, -24, INK, "#FFE3A8", ["TypeScript, React", "Next.js, Tailwind CSS", "Three.js"]),
- ("ai", "AI", LET, -22, INK, "#DDF3CF", ["Claude API, LLM agents", "Tool use, chatbots", "Prompt engineering"]),
- ("automation", "Automation", CHE, -24, INK, "#FFEBB5", ["Playwright, webhooks", "API integrations", "Scheduled reports"]),
- ("back-end", "Back-end", PAT, -26, "#fff", "#F0D6C0", ["Node.js, Fastify", "Express, Python", "Flask"]),
- ("data", "Data", TOM, -24, INK, "#FFD5CF", ["PostgreSQL, SQLite", "Redis, BullMQ", "pandas"]),
- ("devops", "DevOps", BOT, -18, INK, "#FBDDB5", ["Docker Compose", "Linux, Nginx", "PM2"])]
-for i, (f, t, b, fy, ink, bg, ls) in enumerate(MENU):
-    save("menu-" + f, 400, 170, t + ": " + ", ".join(ls), f'<rect width="400" height="170" fill="{bg}"/><ellipse cx="88" cy="122" rx="56" ry="7" fill="{INK}" opacity=".16"/>'
-      + at(88, 120 if b is not BUN else 122, b + face(0, fy, .9, ink), 1.1, "hop", i * .25)
-      + f'<text x="176" y="50" font-size="28">{t}</text>' + "".join(f'<text x="176" y="{82+n*26}" font-size="19">{l}</text>' for n, l in enumerate(ls)))
-
-# 4. assembly line
-steps = ["Plan", "Build", "Test", "Review", "Deploy"]
-save("kitchen", 880, 330, "How I work: plan, build, test, review, deploy", f'<rect width="880" height="330" fill="#FFE3A8"/>'
-  + "".join(at(96 + i*172, 226, mini(i+1), .92, "hop", i*.3) for i in range(5))
-  + f'<rect y="224" width="880" height="30" fill="{INK}"/><path class="belt" d="M-40 239H920" stroke="#8A5A3C" stroke-width="6" stroke-dasharray="22 18" stroke-linecap="round"/><rect y="254" width="880" height="76" fill="{RED}"/>'
-  + "".join(f'<text class="c w" x="{96+i*172}" y="304" font-size="32">{s}</text>' for i, s in enumerate(steps)),
-  ".belt{animation:belt 1.2s linear infinite}@keyframes belt{to{transform:translateX(40px)}}")
-for f, ls, b, bg in [("rule-human", ["AI suggests,", "a human approves"], CUP, "#D5EFF7"), ("rule-small", ["Small branches,", "tested first"], KET, "#FFD5CF")]:
-    save(f, 400, 170, " ".join(ls), f'<rect width="400" height="170" fill="{bg}"/>' + at(76, 154, b, 1.02, "sway") + "".join(f'<text x="146" y="{80+n*36}" font-size="27">{l}</text>' for n, l in enumerate(ls)))
-
-# 5. buttons and goodbye
-for f, t, s, b, c, d in [("btn-website", "My website", "sparkinnovation.id", mini(5), MUS, "#D99A0E"), ("btn-linkedin", "LinkedIn", "Come say hi", FRY, "#8FD3E8", "#4FA3BD")]:
-    save(f, 400, 130, t, f'<rect width="400" height="130" rx="26" fill="{d}"/><rect width="400" height="118" rx="26" fill="{c}"/>' + at(72, 102, b, .52 if f == "btn-website" else .68, "hop") + f'<text x="134" y="56" font-size="30">{t}</text><text x="134" y="86" font-size="20">{s}</text><path class="go" d="M346 44L362 60L346 76" fill="none" stroke="{INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
-      ".go{animation:go 1.2s ease-in-out infinite}@keyframes go{50%{transform:translateX(7px)}}")
-save("bye", 880, 250, "Thanks for stopping by", f'<rect width="880" height="250" fill="#FFD5CF"/><rect y="206" width="880" height="44" fill="#fff"/>{check(880, 206, 22, RED)}<text class="c" x="440" y="54" font-size="36">Thanks for stopping by!</text>'
-  + "".join(at(x, 212, b, s, "sway", -d) for x, b, s, d in [(130, CUP, .95, 0), (285, FRY, 1, .6), (440, mini(5), .78, 1.2), (595, KET, 1.05, .3), (750, FRY, 1, .9)]))
+steps = ["Plan", "Build", "Test", "Review", "Deploy"]; take = [1, 3, 4, 5, 6]
+save("process", 880, 270, "How I work: plan, build, test, review, deploy", f'<rect width="880" height="270" fill="{PAPER}"/><path d="M0 196H880V270H0Z" fill="{INK}"/>'
+     + "".join(at(96 + i*172, 196, burger(take[i]), .5) + f'<text class="h c" x="{96+i*172}" y="242" font-size="24" fill="{PAPER}">{s}</text>' for i, s in enumerate(steps)), top=40)
+for f, t, s, bg in [("btn-website", "Website", "sparkinnovation.id", RED), ("btn-linkedin", "LinkedIn", "Get in touch", INK)]:
+    save(f, 400, 92, f"{t}: {s}", f'<rect width="400" height="92" fill="{bg}"/><text class="h" x="24" y="43" font-size="24" fill="{PAPER}">{t}</text><text x="24" y="69" font-size="18" fill="{PAPER}">{s}</text><path d="M344 46H372M361 35L372 46L361 57" fill="none" stroke="{PAPER}" stroke-width="3"/>')
