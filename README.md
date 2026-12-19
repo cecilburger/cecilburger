@@ -2,6 +2,8 @@
 
 I'm Cecil. I build AI systems that take over repetitive work. Every floor of this restaurant is something I've made.
 
+<img src="assets/contributions.svg" width="100%" alt="My GitHub contributions over the last year, being eaten by a burger. Updates every few hours.">
+
 <details>
 <summary><b>Read the full menu</b></summary>
 <br>
