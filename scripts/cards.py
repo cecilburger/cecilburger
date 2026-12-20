@@ -13,7 +13,7 @@ R = lambda x, y, w, h, c, r=4, e="": f'<rect x="{x}" y="{y}" width="{w}" height=
 PATTY = R(-30, -15, 60, 15, "#5e2f1e", 7) + R(-30, -15, 60, 9, "#8f4e34", 4.5) + R(-20, -12, 12, 3, "#b56d4e", 1.5) + R(6, -11, 15, 3, "#b56d4e", 1.5)
 NUG = f'<path d="M-17-3Q-22-13-12-18Q-3-24 8-20Q20-18 18-8Q17 1 6 0Q-10 3-17-3Z" fill="{GOLD}"/><path d="M-17-3Q-10 3 6 0Q17 1 18-8Q12-3 2-5Q-10-3-19-8Q-19-6-17-3Z" fill="{GOLD2}"/><circle cx="-5" cy="-13" r="1.800" fill="#ffd08a"/><circle cx="6" cy="-15" r="1.500" fill="#ffd08a"/>'
 def sticks(xs, h=58): return "".join(f'<g transform="translate({x} 0) rotate({r})">{R(-4.5, -h-d, 9, h, CHEDDAR, 2)}{R(1.5, -h-d, 3, h, "#d9a93a", 1)}</g>' for x, d, r in xs)
-FAN = [(-22,10,-9),(-11,20,-5),(0,14,0),(11,22,4),(22,12,9),(-16,4,-3),(6,6,2),(17,3,6)]
+FAN = [(-16,10,-9),(-9,20,-4),(0,14,0),(9,22,4),(16,12,9),(-12,4,-4),(5,6,2),(13,3,5)]
 FRIES = sticks(FAN, 46) + f'<path d="M-31-40Q0-26 31-40L25-3Q24 0 21 0H-21Q-24 0-25-3Z" fill="{TOMATO}"/><path d="M8-30Q20-33 31-40L25-3Q24 0 21 0H6Z" fill="#d9574f"/>'
 CUP = f'<path d="M6-66L13-94H24" fill="none" stroke="{TOMATO}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-24-60H24L19-4Q18.500 0 15 0H-15Q-18.500 0-19-4Z" fill="{BLUE}"/><path d="M8-60H24L19-4Q18.500 0 15 0H6Z" fill="#5a9fd6"/>{R(-28,-67,56,9,FG,4)}'
 BURGER = at(-50, -84, MARK_TOP + MARK_LOW)
