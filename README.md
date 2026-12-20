@@ -2,7 +2,7 @@
 
 I'm Cecil. I build AI systems that take over repetitive work. Every stop on this tour is something I've made.
 
-<img src="assets/contributions.svg" width="100%" alt="My GitHub contributions over the last year, being eaten by a burger. Updates every few hours.">
+<img src="assets/contributions.svg" width="100%" alt="My GitHub contributions this year, being eaten by a burger. Updates every few hours.">
 
 <details>
 <summary><b>Read the full menu</b></summary>
@@ -31,4 +31,4 @@ const cecilburger = {
 };
 ```
 
-**[sparkinnovation.id](https://sparkinnovation.id/)** · **[LinkedIn](https://www.linkedin.com/in/ceciliana-t-1981a5243/)**
+<a href="https://sparkinnovation.id/"><img src="assets/button-site.svg" height="52" alt="Visit sparkinnovation.id"></a>&nbsp;&nbsp;<a href="https://www.linkedin.com/in/ceciliana-t-1981a5243/"><img src="assets/button-linkedin.svg" height="52" alt="Connect on LinkedIn"></a>
