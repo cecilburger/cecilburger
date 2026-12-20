@@ -21,7 +21,7 @@ steam = lambda x, y, d: an("steam", f'<path d="M{x} {y}q-7-9 0-18t0-18" fill="no
 
 
 W, SKY, TICK = 880, 400, 46
-HEIGHTS = dict(crm=410, chat=552, leads=500, soda=440, kpi=500, stack=384, street=184)
+HEIGHTS = dict(crm=410, chat=552, fry=520, leads=500, soda=440, kpi=500, stack=384, street=184)
 TOPY, _y = {}, SKY + TICK
 for _n, _h in HEIGHTS.items(): TOPY[_n] = _y; _y += _h
 H, ASM, ST = _y, HEIGHTS['stack'], HEIGHTS['street']
@@ -57,9 +57,9 @@ sky = (f'<rect width="{W}" height="{SKY}" fill="#0b1220"/><circle cx="790" cy="7
   + R(26, 262, 560, 88, BAR, 10, f'stroke="{LINE}" stroke-width="2"') + T(46, 298, "AI Engineer + IT Project Manager", 22, FG, 1) + T(46, 332, "$", 21, LEAF, 1)
   + "".join(f'<text class="word" x="68" y="332" style="font-size:21px;animation-delay:{i*2.5}s{"" if not i else ";opacity:0"}">{w}</text>' for i, w in enumerate(words))
   + R(0, 374, W, 26, STEEL, 0) + R(640, 320, 70, 56, STEEL2, 4) + "".join(R(650, 330+i*11, 50, 5, EDGE, 2) for i in range(4)) + steam(668, 312, .2) + steam(690, 312, 1.4) + drone)
-msg = "If I do it twice, I automate it.  +  AI CRMs  +  lead bots  +  WhatsApp automation  +  creator dashboards  +  KPI reports  +  "
+msg = "If I do it twice, I automate it.  +  data scraping  +  system automation  +  AI CRMs  +  lead bots  +  WhatsApp bots  +  creator dashboards  +  KPI reports  +  "
 mw = len(msg) * 12
-K("tick", 26, f"to{{transform:translateX(-{mw}px)}}")
+K("tick", 34, f"to{{transform:translateX(-{mw}px)}}")
 ticker = f'<g transform="translate(0 {SKY})">{R(0, 0, W, TICK, "#05080c", 0)}<g class="tick">{"".join(f"""<text x="{20+i*mw}" y="30" textLength="{mw}" style="font-size:20px;fill:{BUN}">{msg}</text>""" for i in range(2))}</g></g>'
 
 # ---- projects: each one has its own layout, colours and kind of movement
@@ -102,6 +102,30 @@ b += an("typing", R(528, 437, 70, 26, "#1f8f5f", 13) + "".join(an("typ", f'<circ
 cal = R(660, 46, 186, 168, FG, 12) + R(660, 46, 186, 36, TOMATO, 12) + R(660, 66, 186, 16, TOMATO, 0) + T(753, 71, "Calendar", 17, "#fff", 1, "middle") + "".join(R(674+c*33, 94+r*28, 25, 20, "#cfd6de", 4) for r in range(4) for c in range(5)) + f'<g class="m3">{R(674+4*33, 94+28, 25, 20, "#1f8f5f", 4)}<path d="M{680+4*33} 132l5 5l9-10" fill="none" stroke="#fff" stroke-width="3"/></g>'
 b += cal + an("shake", at(753, 526, FRIES, 2.8))
 chat = section("chat", GREEN, b)
+
+# automation: manual jobs are lowered into the fryer and come up as running systems
+F, OIL = 8, "#f0a22e"
+K("dip", F, "0%,20%{transform:none}30%,56%{transform:translateY(112px)}66%,100%{transform:none}", "ease-in-out")
+K("raw", F, "0%{opacity:0}4%,43%{opacity:1}44%,100%{opacity:0}"); K("done", F, "0%,43%{opacity:0}44%,95%{opacity:1}99%,100%{opacity:0}")
+K("ding", F, "0%,64%{opacity:0}67%,95%{opacity:1}98%,100%{opacity:0}")
+K("boil", 1.5, "0%{opacity:0;transform:translateY(44px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-4px)}", "ease-in")
+K("up", 4, "0%{transform:scaleY(.2)}60%,100%{transform:scaleY(1)}", "ease-out", "transform-box:fill-box;transform-origin:50% 100%")
+K("down", 4, "0%{transform:scaleY(1)}60%,100%{transform:scaleY(.2)}", "ease-out", "transform-box:fill-box;transform-origin:50% 100%")
+b = D(28, 70, "Automation", 48, "#fff") + para(30, 106, ["Slow manual work goes in.", "A system that runs itself comes out."], "#e2d6ff", 19, 27)
+for x, n, c, k, hs in [(590, "speed", LEAF, "up", [22, 34, 48, 64]), (728, "cost", TOMATO, "down", [64, 60, 62, 58])]:
+    b += R(x, 24, 126, 114, "#1c1038", 14) + "".join(an(k, R(x+17+q*24, 96-h, 18, h, c, 3), q*.12) for q, h in enumerate(hs)) + T(x+52, 124, n, 17, "#fff", 1, "middle") + f'<path d="{f"M{x+92} 124V111M{x+86} 117L{x+92} 111L{x+98} 117" if k=="up" else f"M{x+88} 111V124M{x+82} 118L{x+88} 124L{x+94} 118"}" fill="none" stroke="{c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+b += '<clipPath id="rail"><rect y="158" width="880" height="300"/></clipPath>' + R(0, 154, W, 10, "#7d6bb0", 0)
+for i, (raw, done, n, ls) in enumerate([(["copy, paste,", "repeat"], "scraper", "Data scraping", ["Collects data from websites", "and apps all by itself."]), (["same clicks", "every day"], "autopilot", "System automation", ["Runs the apps, files and", "reports nobody wants to do."]), (["a full", "manual job"], "system", "Jobs into systems", ["Rebuilds a person's daily", "routine as working software."])]):
+    x, d = 158 + i*282, -i*2.7
+    mesh = f'<path d="M{x-78} 196L{x-70} 262H{x+70}L{x+78} 196' + "".join(f'M{x-58+q*19.300:.0f} 236V262' for q in range(7)) + f'M{x-73} 237H{x+73}M{x-71} 250H{x+71}" fill="none" stroke="#c9d1d9" stroke-width="3" stroke-linejoin="round"/>'
+    paper = R(x-62, 178, 124, 66, FG, 5) + "".join(T(x, 202+q*21, l, 15, DARK, 0, "middle") for q, l in enumerate(raw))
+    gold = R(x-62, 178, 124, 66, GOLD, 16, f'stroke="{GOLD2}" stroke-width="4"') + T(x, 203, done, 18, DARK, 1, "middle") + f'<path d="M{x-9} 218l6 6l12-13" fill="none" stroke="{DARK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+    b += '<g clip-path="url(#rail)">' + an("dip", f'<path d="M{x-78} 196V40M{x+78} 196V40" stroke="#c9d1d9" stroke-width="3"/>' + an("raw", paper, d) + an("done", gold, d) + mesh, d) + "</g>"
+    b += R(x-128, 282, 256, 126, STEEL, 14) + R(x-112, 292, 224, 88, OIL, 8) + R(x-112, 292, 224, 8, "#ffd27a", 4)
+    b += "".join(an("boil", f'<circle cx="{x-98+q*28}" cy="{306+q*13%24}" r="{4+q%3*2.500}" fill="#ffe2a3"/>', -(q*.37 % 1.5)) for q in range(8))
+    b += R(x-134, 276, 268, 14, "#aab4c0", 6) + "".join(f'<circle cx="{x-100+q*22}" cy="395" r="5" fill="{[LEAF, CHEDDAR, TOMATO][q]}"/>' for q in range(3)) + an("ding", T(x+112, 400, "done!", 16, LEAF, 1, "end"), d)
+    b += D(x, 444, n, 20, CHEDDAR, "middle") + para(x, 472, ls, "#fff", 15, 22, "middle")
+fry = section("fry", "#3b2475", b)
 
 # lead bot: a bright nugget drop, messages bounce down to a bin
 N = 5.6
@@ -183,7 +207,7 @@ s += R(36, 36, 112, 40, BG, 9, f'stroke="{TOMATO}" stroke-width="3"') + an("neon
 s += R(0, 82, W, 12, EDGE, 0) + R(0, 94, W, 90, "#10151c", 0) + f'<path d="M0 138H880" stroke="{CHEDDAR}" stroke-width="4" stroke-dasharray="34 26" opacity=".5"/>' + an("car", at(0, 130, car, .9)) + an("scoot", at(0, 176, scooter))
 street = f'<g transform="translate(0 {TOPY['street']})">{s}</g>'
 
-body = f'<clipPath id="all"><rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12"/></clipPath><g clip-path="url(#all)">{sky}{crm}{chat}{leads}{soda}{kpi}{asm}{street}{ticker}</g>'
+body = f'<clipPath id="all"><rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12"/></clipPath><g clip-path="url(#all)">{sky}{crm}{chat}{fry}{leads}{soda}{kpi}{asm}{street}{ticker}</g>'
 put("restaurant", svg(W, H, "cecilburger, an animated burger shop tour through my projects", body, "".join(css)))
 
 # profile picture, kept inside the circle GitHub crops to

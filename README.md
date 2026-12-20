@@ -1,6 +1,6 @@
-<a href="https://sparkinnovation.id/"><img src="assets/restaurant.svg" width="100%" alt="cecilburger, an animated burger shop. AI Engineer and IT Project Manager in Jakarta. Projects: AI CRM, WhatsApp bots, lead bot, creator data and team KPIs. At the end a burger is built from the tech stack."></a>
+<a href="https://sparkinnovation.id/"><img src="assets/restaurant.svg" width="100%" alt="cecilburger, an animated burger shop. AI Engineer and IT Project Manager in Jakarta. Projects: AI CRM, WhatsApp bots, data scraping, system automation, lead bot, creator data and team KPIs. At the end a burger is built from the tech stack."></a>
 
-I'm Cecil. I build AI systems that take over repetitive work. Every stop on this tour is something I've made.
+I'm Cecil. I turn slow manual work into AI systems that run themselves. Every stop on this tour is something I've made.
 
 <img src="assets/contributions.svg" width="100%" alt="My GitHub contributions this year, being eaten by a burger. Updates every few hours.">
 
@@ -11,7 +11,10 @@ I'm Cecil. I build AI systems that take over repetitive work. Every stop on this
 - **AI CRM:** brings WhatsApp, Instagram and Facebook chats into one place, with an AI assistant for the business development team.
 - **Lead bot:** replies to DMs, comments and story replies on Instagram and Facebook, then works out who is a real lead.
 - **Creator affiliate system:** collects creator and affiliate data, then turns it into dashboards plus Excel, PDF and PowerPoint reports.
-- **WhatsApp automation:** bots that handle chats and connect to Google Workspace.
+- **Data scraping:** collects data from websites and apps, then feeds it into dashboards and reports.
+- **System automation:** runs the repeated clicks, files and reports that someone used to do by hand.
+- **Jobs into systems:** takes a manual daily routine and rebuilds it as software that runs faster and costs less.
+- **WhatsApp bots:** handle chats and connect to Google Workspace.
 - **Team KPI system:** collects developer activity and publishes the reports by itself.
 
 The code is private, but I'm happy to talk about how any of it works.
