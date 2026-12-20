@@ -1,8 +1,8 @@
-<a href="https://sparkinnovation.id/"><img src="assets/restaurant.svg" width="100%" alt="cecilburger, an animated burger shop. AI Engineer and IT Project Manager in Jakarta. Projects: AI CRM, WhatsApp bots, data scraping, system automation, lead bot, creator data and team KPIs. At the end a burger is built from the tech stack."></a>
+<a name="shop"><img src="assets/restaurant.svg" width="100%" alt="cecilburger, an animated burger shop. AI Engineer and IT Project Manager in Jakarta. Projects: AI CRM, WhatsApp bots, data scraping, system automation, lead bot, creator data and team KPIs. At the end a burger is built from the tech stack."></a>
 
 I'm Cecil. I turn slow manual work into AI systems that run themselves. Every stop on this tour is something I've made.
 
-<img src="assets/contributions.svg" width="100%" alt="My GitHub contributions this year, being eaten by a burger. Updates every few hours.">
+<a name="contributions"><img src="assets/contributions.svg" width="100%" alt="My GitHub contributions this year, being eaten by a burger. Updates every few hours."></a>
 
 <details>
 <summary><b>Read the full menu</b></summary>
