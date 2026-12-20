@@ -34,6 +34,6 @@ const cecilburger = {
 };
 ```
 
-<a href="https://www.linkedin.com/in/ceciliana-t-1981a5243/"><img src="assets/button-fryer.svg" height="52" alt="Got a boring job? Send it to the fryer (opens LinkedIn)"></a>
+<a href="mailto:ceciliatksh@gmail.com?subject=A%20boring%20job%20for%20the%20fryer%20%F0%9F%8D%9F"><img src="assets/button-fryer.svg" height="52" alt="Got a boring job? Send it to the fryer (opens an email to Cecil)"></a>
 
 <a href="https://sparkinnovation.id/"><img src="assets/button-site.svg" height="52" alt="Visit sparkinnovation.id"></a>&nbsp;&nbsp;<a href="https://www.linkedin.com/in/ceciliana-t-1981a5243/"><img src="assets/button-linkedin.svg" height="52" alt="Connect on LinkedIn"></a>
