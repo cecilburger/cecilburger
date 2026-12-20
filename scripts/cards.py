@@ -1,6 +1,7 @@
 """Draws the restaurant cutaway (one floor per project) and the profile picture."""
 import os
 from kit import *
+import stats
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
 put = lambda n, s: open(f"{OUT}/{n}.svg", "w").write(s)
 STEEL, STEEL2, EDGE, GOLD, GOLD2 = "#2a323d", "#1d242d", "#465160", "#e9a13b", "#b8701f"
@@ -21,7 +22,7 @@ steam = lambda x, y, d: an("steam", f'<path d="M{x} {y}q-7-9 0-18t0-18" fill="no
 
 
 W, SKY, TICK = 880, 400, 46
-HEIGHTS = dict(crm=410, chat=552, fry=520, leads=500, soda=440, kpi=500, stack=384, street=184)
+HEIGHTS = dict(crm=410, chat=552, fry=520, leads=500, soda=440, kpi=610, stack=384, street=184)
 TOPY, _y = {}, SKY + TICK
 for _n, _h in HEIGHTS.items(): TOPY[_n] = _y; _y += _h
 H, ASM, ST = _y, HEIGHTS['stack'], HEIGHTS['street']
@@ -164,15 +165,17 @@ soda = section("soda", "#0a2647", b)
 
 # team KPIs: a huge receipt prints down the page and gets stamped
 Z = 9
-K("feed", Z, "0%{transform:translateY(-450px)}52%,94%{transform:none}100%{transform:translateY(-450px)}", "steps(26)")
+K("feed", Z, "0%{transform:translateY(-570px)}52%,94%{transform:none}100%{transform:translateY(-570px)}", "steps(26)")
 K("stamp", Z, "0%,60%{opacity:0;transform:scale(2.600) rotate(0deg)}64%{opacity:1;transform:scale(.92) rotate(-14deg)}67%,91%{opacity:1;transform:rotate(-14deg)}93%,100%{opacity:0;transform:rotate(-14deg)}", "ease-in", BOX)
 rows = [("commits", "counted"), ("activity", "collected"), ("report", "written"), ("page", "published"), ("chasing people", "none")]
 zig = "".join(f"l-11 {12 if q%2==0 else -12}" for q in range(34))
-rc = f'<path d="M463 0H837V436{zig}V0Z" fill="{FG}"/>' + D(650, 74, "cecilburger", 30, DARK, "middle") + T(650, 102, "team report", 17, "#59636e", 0, "middle") + f'<path d="M486 122H814M486 318H814" stroke="{DARK}" stroke-width="2" stroke-dasharray="7 6"/>'
-rc += "".join(T(486, 156+q*34, l, 18, DARK) + T(814, 156+q*34, v, 18, DARK, 1, "end") for q, (l, v) in enumerate(rows)) + "".join(R(500+q*9.8, 340, [3, 6, 4, 7, 2][q*7 % 5], 56, DARK, 0) for q in range(31)) + T(650, 420, "no one had to ask", 16, "#59636e", 0, "middle")
-b = "".join(f'<circle cx="{(q*97+20) % 880}" cy="{(q*61+30) % 500}" r="26" fill="#fff" opacity=".05"/>' for q in range(44))
-b += f'<clipPath id="rc"><rect x="440" y="20" width="430" height="480"/></clipPath><g clip-path="url(#rc)"><g class="feed">{rc}{an("stamp", R(540, 330, 220, 78, "none", 10, f"""stroke="{TOMATO}" stroke-width="7" """) + D(650, 381, "ORDER UP", 33, TOMATO, "middle"))}</g></g>' + R(436, 0, 428, 26, DARK, 0) + R(452, 14, 396, 8, "#000", 4)
-b += D(32, 120, "Team", 78, "#fff") + D(32, 194, "KPIs", 78, "#fff") + para(34, 248, ["Watches what the dev team", "ships, writes it up and", "publishes the report."], "#fff", 20, 30) + at(120, 478, CUP, 1.35) + at(268, 478, BURGER, 1.35)
+rc = f'<path d="M463 0H837V552{zig}V0Z" fill="{FG}"/>' + D(650, 74, "cecilburger", 30, DARK, "middle") + T(650, 102, "team report", 17, "#59636e", 0, "middle") + f'<path d="M486 122H814M486 318H814" stroke="{DARK}" stroke-width="2" stroke-dasharray="7 6"/>'
+asof, nums = stats.live()
+rc += D(486, 350, "Cecil's shifts", 20, "#b5382a") + T(814, 350, asof, 16, "#59636e", 0, "end") + "".join(T(486, 382+q*30, l, 18, DARK) + T(814, 382+q*30, v, 18, "#b5382a", 1, "end") for q, (l, v) in enumerate(nums)) + f'<path d="M486 490H814" stroke="{DARK}" stroke-width="2" stroke-dasharray="7 6"/>'
+rc += "".join(T(486, 156+q*34, l, 18, DARK) + T(814, 156+q*34, v, 18, DARK, 1, "end") for q, (l, v) in enumerate(rows)) + "".join(R(500+q*9.8, 500, [3, 6, 4, 7, 2][q*7 % 5], 24, DARK, 0) for q in range(31)) + T(650, 543, "no one had to ask", 16, "#59636e", 0, "middle")
+b = "".join(f'<circle cx="{(q*97+20) % 880}" cy="{(q*61+30) % 610}" r="26" fill="#fff" opacity=".05"/>' for q in range(44))
+b += f'<clipPath id="rc"><rect x="440" y="20" width="430" height="590"/></clipPath><g clip-path="url(#rc)"><g class="feed">{rc}{an("stamp", R(571, 203, 158, 54, "none", 8, f"""stroke="{TOMATO}" stroke-width="5" """) + D(650, 238, "ORDER UP", 23, TOMATO, "middle"))}</g></g>' + R(436, 0, 428, 26, DARK, 0) + R(452, 14, 396, 8, "#000", 4)
+b += D(32, 120, "Team", 78, "#fff") + D(32, 194, "KPIs", 78, "#fff") + para(34, 248, ["Watches what the dev team", "ships, writes it up and", "publishes the report."], "#fff", 20, 30) + at(124, 580, CUP, 1.7) + at(300, 580, BURGER, 1.7)
 kpi = section("kpi", "#b5382a", b)
 
 # ---- assembly line: every burger moves one station per beat and gets one more layer
