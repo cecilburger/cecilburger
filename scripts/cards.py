@@ -22,7 +22,7 @@ steam = lambda x, y, d: an("steam", f'<path d="M{x} {y}q-7-9 0-18t0-18" fill="no
 
 
 W, SKY, TICK = 880, 400, 46
-HEIGHTS = dict(crm=410, chat=552, fry=520, leads=500, soda=440, kpi=610, stack=384, street=184)
+HEIGHTS = dict(cv=742, crm=410, chat=552, fry=520, leads=500, soda=440, kpi=610, stack=384, street=184)
 TOPY, _y = {}, SKY + TICK
 for _n, _h in HEIGHTS.items(): TOPY[_n] = _y; _y += _h
 H, ASM, ST = _y, HEIGHTS['stack'], HEIGHTS['street']
@@ -68,6 +68,38 @@ D = lambda x, y, t, s, c=FG, a="start": f'<text class="d" x="{x}" y="{y}" text-a
 def section(name, bg, art): return f'<g transform="translate(0 {TOPY[name]})"><rect width="{W}" height="{HEIGHTS[name]+1}" fill="{bg}"/><clipPath id="c-{name}"><rect width="{W}" height="{HEIGHTS[name]+1}"/></clipPath><g clip-path="url(#c-{name})">{art}</g></g>'
 def para(x, y, ls, c=FG, s=18, gap=27, a="start"): return "".join(T(x, y+i*gap, l, s, c, 0, a) for i, l in enumerate(ls))
 PINK, DARK = "#f778ba", "#1a1410"
+
+# the chef's CV: every job is an order ticket hanging from the kitchen rail
+K("sway", 5, "0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}", "ease-in-out", "transform-box:fill-box;transform-origin:50% 0")
+K("hop", 1.8, "0%,55%,100%{transform:none}75%{transform:translateY(-12px)}", "ease-in-out")
+INK2 = "#59636e"
+def ticket(x, y, w, h, c, art, d):
+    n = w // 14
+    edge = "".join(f"l{-w/n/2:.2f} {8 if q%2==0 else -8}" for q in range(n*2))
+    return an("sway", f'<path d="M{x} {y}H{x+w}V{y+h}{edge}Z" fill="#fff8e7"/>' + R(x, y, w, 9, c, 0) + art + R(x+w/2-15, y-14, 30, 24, "#aab4c0", 4), d)
+rail = lambda y: R(0, y, W, 13, "#7f8b99", 0) + R(0, y, W, 4, "#c9d1d9", 0)
+b = "".join(f'<path d="M0 {q*44}H880" stroke="#fff" stroke-width="2" opacity=".06"/>' for q in range(1, 17)) + "".join(f'<path d="M{q*88+(44 if r%2 else 0)} {r*44}v44" stroke="#fff" stroke-width="2" opacity=".06"/>' for r in range(17) for q in range(10))
+b += D(28, 66, "The chef's CV", 46, "#fff") + T(30, 100, "Ceciliana Takeshi, Jakarta", 20, CHEDDAR, 1)
+hat = '<path d="M-24 0V-20C-44-22-40-48-20-44C-14-60 14-60 20-44C40-48 44-22 24-20V0Z" fill="#fff"/><path d="M-24-7H24" stroke="#cfd6de" stroke-width="3"/>'
+b += an("hop", at(780, 122, BURGER + at(0, -80, hat), .82))
+b += rail(134) + rail(396)
+for k, (x, c, role, when, ls) in enumerate([
+    (28, BUN, "AI Engineer", "Mar 2026 - now", ["Builds custom AI for 100+ brands", "Made a system that brings in 15x", "more deals than working by hand", "Runs an AI CRM on 9 Docker services"]),
+    (452, BLUE, "IT Project Manager", "Jun 2026 - now", ["Leads the dev team on AI,", "e-commerce and CRM projects", "Manages kakakyummy.com", "and sparkinnovation.id"])]):
+    b += ticket(x, 150, 400, 208, c, D(x+20, 196, role, 24, DARK) + T(x+20, 222, "MCN Asia", 17, "#b5382a", 1) + T(x+380, 222, when, 16, INK2, 0, "end")
+      + f'<path d="M{x+20} 236H{x+380}" stroke="{DARK}" stroke-width="2" stroke-dasharray="7 6"/>' + para(x+20, 264, ls, DARK, 16, 25)
+      + an("blink", f'<circle cx="{x+376}" cy="188" r="7" fill="#1f8f5f"/>'), -k*2.1)
+for k, (c, role, org, when, ls) in enumerate([
+    (LEAF, ["IT Project", "Coordinator"], "QAIC", "May - Dec 2025", ["Kept AI projects", "on schedule"]),
+    (PINK, ["IT", "Instructor"], "Algorithmics", "Jan 2024 - Mar 2026", ["Made complex tech", "easy to follow"]),
+    (CHEDDAR, ["IT Solutions", "Consultant"], "HYPERZONE", "Sep 2023 - Sep 2024", ["Turned client needs", "into IT solutions"]),
+    (TOMATO, ["Assistant", "Lecturer"], "Tarumanagara Univ.", "Aug - Dec 2023", ["Taught and helped", "with five courses"])]):
+    x = 28 + k*209
+    b += ticket(x, 412, 197, 172, c, para(x+13, 446, role, DARK, 18, 22).replace('font-size:18px', 'font-weight:700;font-size:18px') + T(x+13, 494, org, 15, "#b5382a", 1) + T(x+13, 515, when, 14, INK2) + para(x+13, 543, ls, DARK, 14, 20), -k*1.3-.6)
+b += R(0, 612, W, 130, "#5e2f1e", 0) + R(0, 612, W, 8, "#8f4e34", 0)
+def plaque(x, w, head, ls): return R(x, 634, w, 92, "#fff8e7", 6, f'stroke="{GOLD}" stroke-width="5"') + T(x+16, 662, head, 16, "#b5382a", 1) + para(x+16, 686, ls, DARK, 14, 22)
+b += plaque(28, 330, "Bachelor's Degree", ["Informatics Engineering", "Tarumanagara Univ., 2021 - 2025"]) + plaque(374, 286, "Accounting major", ["Pluit Raya Vocational", "High School, 2018 - 2021"]) + plaque(676, 176, "Native in", ["English", "Indonesian"])
+cv = section("cv", "#0f5560", b)
 
 # AI CRM: a kitchen order board, tickets slide from column to column
 C = 12
@@ -210,7 +242,7 @@ s += R(36, 36, 112, 40, BG, 9, f'stroke="{TOMATO}" stroke-width="3"') + an("neon
 s += R(0, 82, W, 12, EDGE, 0) + R(0, 94, W, 90, "#10151c", 0) + f'<path d="M0 138H880" stroke="{CHEDDAR}" stroke-width="4" stroke-dasharray="34 26" opacity=".5"/>' + an("car", at(0, 130, car, .9)) + an("scoot", at(0, 176, scooter))
 street = f'<g transform="translate(0 {TOPY['street']})">{s}</g>'
 
-body = f'<clipPath id="all"><rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12"/></clipPath><g clip-path="url(#all)">{sky}{crm}{chat}{fry}{leads}{soda}{kpi}{asm}{street}{ticker}</g>'
+body = f'<clipPath id="all"><rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12"/></clipPath><g clip-path="url(#all)">{sky}{cv}{crm}{chat}{fry}{leads}{soda}{kpi}{asm}{street}{ticker}</g>'
 put("restaurant", svg(W, H, "cecilburger, an animated burger shop tour through my projects", body, "".join(css)))
 
 # profile picture, kept inside the circle GitHub crops to
